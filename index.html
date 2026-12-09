@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Ink Chomp</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800&family=Noto+Sans+TC:wght@500;900&family=Noto+Sans+SC:wght@500;900&display=swap">
 <style>
 /* Layout: one-screen arcade cabinet. Scoreboard strip on top, a sunny candy-coloured town fills the rest, cards float over it. */
 :root {
@@ -259,6 +259,50 @@ canvas {
 .go:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--you-deep); }
 .small { font-size: 12px !important; letter-spacing: 0.06em; text-transform: uppercase; }
 .card { overflow-y: auto; }
+:root:lang(zh-Hant) { --display: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; --body: "Nunito", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; --dw: 900; }
+:root:lang(zh-Hans) { --display: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; --body: "Nunito", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; --dw: 900; }
+.name, .name b, #clock, .go, .levels button, #dash, .card h1 { font-weight: var(--dw, 400); }
+.langs { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-top: -6px; }
+.langs button, .ghost {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--dim);
+  background: #fff;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+.langs button[aria-pressed="true"] { color: #fff; background: var(--you); border-color: transparent; }
+.ghost { align-self: center; font-size: 13px; margin-top: -6px; }
+.langs button:focus-visible, .ghost:focus-visible, #coachSkip:focus-visible { outline: 3px solid var(--chalk); outline-offset: 2px; }
+.coach {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: min(calc(100% - 16px), 380px);
+  box-sizing: border-box;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--chalk);
+  background: rgba(255, 250, 253, 0.96);
+  border: 3px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 6px 0 #eadfff, 0 16px 30px rgba(120, 90, 190, 0.25);
+}
+.coach p { margin: 0; font-weight: 800; }
+.coachRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--dim); }
+.dots { letter-spacing: 3px; color: var(--you); }
+#coachSkip { font: inherit; font-size: 12px; font-weight: 800; color: var(--dim); background: none; border: 0; text-decoration: underline; cursor: pointer; }
 .chars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .chars button {
   display: flex;
@@ -279,7 +323,7 @@ canvas {
 .chars button[aria-checked="true"] { border-color: var(--you); color: var(--you-text); box-shadow: 0 3px 0 var(--you-deep); }
 .chars button:focus-visible { outline: 3px solid var(--chalk); outline-offset: 2px; }
 .perk { font-size: 13px !important; margin-top: -6px !important; }
-.levels { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.levels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .levels button {
   display: flex;
   flex-direction: column;
@@ -320,7 +364,7 @@ canvas {
 
 <div class="hud">
   <div class="row">
-    <div class="name"><b>Ink</b> <i>Chomp</i></div>
+    <div class="name"><b id="t1">Ink</b> <i id="t2">Chomp</i></div>
     <div class="meta">
       <button id="mute" type="button">Sound on</button>
       <span id="lvl">Level 1</span>
@@ -337,13 +381,23 @@ canvas {
 
 <div class="stage" id="stage">
   <canvas id="c" aria-label="Candy-coloured town seen from above"></canvas>
+  <div class="coach" id="coach" hidden>
+    <p id="coachText"></p>
+    <div class="coachRow"><span class="dots" id="coachDots"></span><span id="coachProg"></span><button id="coachSkip" type="button">Skip</button></div>
+  </div>
   <div class="card" id="card">
+    <div class="langs" id="langs" role="group" aria-label="Language">
+      <button type="button" data-lang="en">English</button>
+      <button type="button" data-lang="hant">繁體中文</button>
+      <button type="button" data-lang="hans">简体中文</button>
+    </div>
     <h1 id="cardTitle">Paint the alleys. Eat the rivals.</h1>
     <p id="cardText">Everywhere <span class="heroName">Glob</span> rolls turns <strong class="you" id="inkWord">orange</strong>. The Squirts paint it <strong class="them">teal</strong>. Own the most street in 60 seconds.</p>
     <p id="cardTip">Grab power-ups: <strong>ink tank</strong>, <strong>bomb</strong>, <strong>freeze</strong>, <strong>turbo</strong>. <strong>Dash</strong> through a Squirt to stun it, then chomp it.</p>
     <div class="chars" id="chars" role="radiogroup" aria-label="Pick your character"></div>
     <p class="perk" id="perk"></p>
     <button class="go" id="go" type="button">Play</button>
+    <button class="ghost" id="tutBtn" type="button">Skip to level 1</button>
     <div class="levels" id="levels" aria-label="Pick a level"></div>
     <p class="small" id="cardFoot">Arrows or WASD to move · Space to dash</p>
   </div>
@@ -355,19 +409,232 @@ let W = 19, H = 21;
 const ROUND = 60;
 /* n: Squirts, h: how many of them hunt you, sp: their speed (you roll at 6.4), wd: how often they wander, tank: seconds between ink tanks */
 const LEVELS = [
-  { name: 'Back Alley',    theme: 'night',    n: 2, h: 0, sp: 3.2, wd: 0.44, tank: 6.5, tip: 'Two slow Squirts. Learn the streets.' },
-  { name: 'Market Row',    theme: 'dusk',     n: 2, h: 1, sp: 3.3, wd: 0.40, tank: 6.5, tip: 'One Squirt now hunts you. Keep an ink tank in reach.' },
-  { name: 'Harbor Docks',  theme: 'harbor',   n: 3, h: 1, sp: 3.3, wd: 0.40, tank: 6,   tip: 'A third Squirt joins the paint crew.' },
-  { name: 'Rainy Avenue',  theme: 'rain',     n: 3, h: 1, sp: 3.4, wd: 0.38, tank: 6,   tip: 'Rain on the streets. Watch the corners.' },
-  { name: 'Old Town',      theme: 'old',      n: 3, h: 1, sp: 3.5, wd: 0.36, tank: 5,   tip: 'Ink tanks show up more often here. Use them.' },
-  { name: 'Sewer Line',    theme: 'sewer',    n: 3, h: 1, sp: 3.6, wd: 0.34, tank: 5.5, warps: true, tip: 'Green manholes warp you across the block.' },
-  { name: 'Neon Strip',    theme: 'neon',     n: 3, h: 2, sp: 3.6, wd: 0.32, tank: 5.5, tip: 'Two hunters. Lead them away, then paint behind them.' },
-  { name: 'Snowfall Park', theme: 'snow',     n: 3, h: 1, sp: 3.7, wd: 0.30, tank: 5.5, tip: 'Fresh snow. Every splat shows.' },
-  { name: 'Foggy Hills',   theme: 'fog',      n: 3, h: 1, sp: 3.4, wd: 0.34, tank: 5,   tip: 'Fog hides the Squirts until they are close.' },
-  { name: 'Downtown',      theme: 'downtown', n: 4, h: 1, sp: 3.8, wd: 0.28, tank: 5,   tip: 'Four Squirts. Grab every tank you can.' },
-  { name: 'Storm Port',    theme: 'storm',    n: 4, h: 2, sp: 3.9, wd: 0.26, tank: 5,   warps: true, tip: 'Lightning, rain and warp manholes.' },
-  { name: 'Ink Tower',     theme: 'tower',    n: 4, h: 2, sp: 4.0, wd: 0.25, tank: 4.5, warps: true, tip: 'The last block. Paint it all.' }
+  { theme: 'night',    n: 2, h: 0, sp: 3.2, wd: 0.44, tank: 6.5 },
+  { theme: 'dusk',     n: 2, h: 1, sp: 3.3, wd: 0.40, tank: 6.5 },
+  { theme: 'harbor',   n: 3, h: 1, sp: 3.3, wd: 0.40, tank: 6 },
+  { theme: 'rain',     n: 3, h: 1, sp: 3.4, wd: 0.38, tank: 6 },
+  { theme: 'old',      n: 3, h: 1, sp: 3.5, wd: 0.36, tank: 5 },
+  { theme: 'sewer',    n: 3, h: 1, sp: 3.6, wd: 0.34, tank: 5.5, warps: true },
+  { theme: 'neon',     n: 3, h: 2, sp: 3.6, wd: 0.32, tank: 5.5 },
+  { theme: 'snow',     n: 3, h: 1, sp: 3.7, wd: 0.30, tank: 5.5 },
+  { theme: 'fog',      n: 3, h: 1, sp: 3.4, wd: 0.34, tank: 5 },
+  { theme: 'downtown', n: 4, h: 1, sp: 3.8, wd: 0.28, tank: 5 },
+  { theme: 'storm',    n: 4, h: 2, sp: 3.9, wd: 0.26, tank: 5,   warps: true },
+  { theme: 'dusk',     n: 4, h: 1, sp: 3.8, wd: 0.28, tank: 5 },
+  { theme: 'harbor',   n: 4, h: 1, sp: 3.9, wd: 0.27, tank: 5,   warps: true },
+  { theme: 'old',      n: 4, h: 2, sp: 3.9, wd: 0.26, tank: 5 },
+  { theme: 'rain',     n: 4, h: 2, sp: 4.0, wd: 0.25, tank: 4.8 },
+  { theme: 'snow',     n: 4, h: 2, sp: 4.0, wd: 0.25, tank: 4.8, warps: true },
+  { theme: 'fog',      n: 4, h: 1, sp: 3.8, wd: 0.27, tank: 4.5 },
+  { theme: 'neon',     n: 4, h: 2, sp: 4.1, wd: 0.24, tank: 4.6 },
+  { theme: 'storm',    n: 4, h: 2, sp: 4.1, wd: 0.24, tank: 4.5, warps: true },
+  { theme: 'tower',    n: 4, h: 2, sp: 4.2, wd: 0.22, tank: 4.4, warps: true }
 ];
+/* The tutorial block: no Squirts until the lessons call for them, and no random power-ups. */
+const TUT_LV = { theme: 'night', n: 0, h: 0, sp: 2.2, wd: 0.5, tank: 999 };
+/* ---------- languages: English, Traditional Chinese, Simplified Chinese ---------- */
+const I18N = {
+  en: {
+    title1: 'Ink', title2: 'Chomp', langAria: 'Language',
+    soundOn: 'Sound on', soundOff: 'Sound off',
+    level: n => 'Level ' + n, tutorial: 'Tutorial',
+    you: a => 'You ' + a + '%', rivals: b => 'Rivals ' + b + '%', dash: 'Dash',
+    stageAria: 'Candy-coloured town seen from above', charsAria: 'Pick your character', levelsAria: 'Pick a level',
+    introTitle: 'Paint the alleys. Eat the rivals.',
+    introText: (n, w) => 'Everywhere <span class="heroName">' + n + '</span> rolls turns <strong class="you">' + w + '</strong>. The Squirts paint it <strong class="them">teal</strong>. Own the most street in 60 seconds.',
+    introTip: 'Grab power-ups: <strong>ink bottle</strong>, <strong>bomb</strong>, <strong>freeze</strong>, <strong>turbo</strong>. <strong>Dash</strong> through a Squirt to stun it, then chomp it.',
+    play: 'Play', playLevel: n => 'Play level ' + n, tryAgain: 'Try again',
+    startTut: 'Start the tutorial', skipTut: 'Skip to level 1', replayTut: 'Replay the tutorial',
+    footer: 'Arrows or WASD to move · Space to dash · Swipe and tap on a phone',
+    locked: 'Locked', levelAria: (n, name) => 'Level ' + n + ', ' + name, lockedAria: n => 'Level ' + n + ', locked',
+    winAll: 'Whole city painted!', win: 'Streets claimed!', tie: 'Dead heat', lose: 'Out-inked',
+    starsAria: n => n + ' of 3 stars', threeStars: 'Get double the rivals’ turf for 3 stars.',
+    beatAll: n => 'You beat all ' + n + ' levels. Replay any of them below.',
+    next: (name, tip) => 'Next: ' + name + '. ' + tip,
+    loseTip: w => 'Tip: you roll faster on your own ' + w + ' ink and slower through teal.',
+    rush1: 'Final 10 seconds', rush2: 'INK RUSH!',
+    megaInk: 'MEGA INK!', kaboom: 'KABOOM!', freeze: 'FREEZE!', turbo: 'TURBO!', bonk: 'BONK!', splat: 'SPLAT!', nice: 'NICE!',
+    chomps: ['CHOMP!', 'DOUBLE CHOMP!', 'TRIPLE CHOMP!', 'MEGA CHOMP!'],
+    tutBanner: 'LET’S PAINT!', skip: 'Skip',
+    tutSteps: [
+      'Move with the arrow keys or WASD (swipe on a phone). Paint the streets!',
+      'Press Space to dash forward. On a phone, tap the screen or the Dash button.',
+      'An ink bottle appeared! Roll over it to grab it.',
+      'Mega ink! Now you can chomp Squirts. Catch that one!',
+      'Without mega ink, a Squirt splats you. Dash into it to stun it, then turn around and chomp it!'
+    ],
+    painted: (n, m) => n + ' / ' + m + ' tiles',
+    tutDoneTitle: 'You’re ready!',
+    tutDoneText: 'More power-ups: a <strong>bomb</strong> blasts paint everywhere, <strong>freeze</strong> stops the Squirts, <strong>turbo</strong> makes you faster. Own more street than the Squirts in 60 seconds to win!',
+    chars: {
+      glob: ['Glob', 'orange', 'All-rounder. No weak spots.'],
+      momo: ['Momo', 'pink', 'Bunny hop: dash recharges faster.'],
+      luna: ['Luna', 'purple', 'Nine lives: power-ups last longer.'],
+      pip: ['Pip', 'yellow', 'Tiny legs, big hurry: rolls faster.'],
+      berry: ['Berry', 'red', 'Juicy: every splash is bigger.']
+    },
+    levels: [
+      ['Back Alley', 'Two slow Squirts. Learn the streets.'],
+      ['Market Row', 'One Squirt now hunts you. Keep an ink bottle in reach.'],
+      ['Harbor Docks', 'A third Squirt joins the paint crew.'],
+      ['Rainy Avenue', 'Rain on the streets. Watch the corners.'],
+      ['Old Town', 'Power-ups show up more often here. Use them.'],
+      ['Sewer Line', 'Green manholes warp you across the block.'],
+      ['Neon Strip', 'Two hunters. Lead them away, then paint behind them.'],
+      ['Snowfall Park', 'Fresh snow. Every splat shows.'],
+      ['Foggy Hills', 'Fog hides the Squirts until they are close.'],
+      ['Downtown', 'Four Squirts. Grab every power-up you can.'],
+      ['Storm Port', 'Lightning, rain and warp manholes.'],
+      ['Cherry Lane', 'A sunset breather. Go for 3 stars.'],
+      ['Lighthouse Pier', 'Warps by the sea. Use them to escape.'],
+      ['Candy Market', 'Two hunters on the cobblestones. Dash often.'],
+      ['Rainbow Drizzle', 'Faster Squirts in the rain. Keep moving.'],
+      ['Frosty Plaza', 'Snow and warps. Freeze is your friend.'],
+      ['Misty Garden', 'Thick fog again. Stay near your own ink.'],
+      ['Starlight Strip', 'Neon nights and fast hunters.'],
+      ['Thunder Bay', 'The storm before the tower.'],
+      ['Ink Tower', 'The last level. Paint it all.']
+    ]
+  },
+  hant: {
+    title1: '噴墨', title2: '大胃王', langAria: '語言',
+    soundOn: '音效：開', soundOff: '音效：關',
+    level: n => '第 ' + n + ' 關', tutorial: '新手教學',
+    you: a => '你 ' + a + '%', rivals: b => '對手 ' + b + '%', dash: '衝刺',
+    stageAria: '從上方俯瞰的糖果小鎮', charsAria: '選擇角色', levelsAria: '選擇關卡',
+    introTitle: '塗滿街道，吃掉對手！',
+    introText: (n, w) => '<span class="heroName">' + n + '</span>滾過的地方都會變成<strong class="you">' + w + '</strong>，小噴噴會把它塗回<strong class="them">青綠色</strong>。60 秒內佔領最多街道就贏了！',
+    introTip: '撿道具：<strong>墨水瓶</strong>、<strong>炸彈</strong>、<strong>冰凍</strong>、<strong>加速</strong>。用<strong>衝刺</strong>撞暈小噴噴，再回頭吃掉牠！',
+    play: '開始', playLevel: n => '開始第 ' + n + ' 關', tryAgain: '再試一次',
+    startTut: '開始新手教學', skipTut: '跳過，直接玩第 1 關', replayTut: '重看新手教學',
+    footer: '方向鍵或 WASD 移動 · 空白鍵衝刺 · 手機上滑動和點擊',
+    locked: '未解鎖', levelAria: (n, name) => '第 ' + n + ' 關，' + name, lockedAria: n => '第 ' + n + ' 關，未解鎖',
+    winAll: '整座城市都塗滿了！', win: '街道到手！', tie: '平手！', lose: '被塗過去了…',
+    starsAria: n => '3 顆星中的 ' + n + ' 顆', threeStars: '地盤達到對手的兩倍，就能拿到 3 顆星。',
+    beatAll: n => '你通關了全部 ' + n + ' 關！下面可以重玩任何一關。',
+    next: (name, tip) => '下一關：' + name + '。' + tip,
+    loseTip: w => '小提示：在自己的' + w + '墨水上滾得比較快，經過青綠色會變慢。',
+    rush1: '最後 10 秒', rush2: '墨水衝刺！',
+    megaInk: '超級墨水！', kaboom: '轟隆！', freeze: '冰凍！', turbo: '加速！', bonk: '咚！', splat: '噗啦！', nice: '很好！',
+    chomps: ['啊嗚！', '雙連吃！', '三連吃！', '超級連吃！'],
+    tutBanner: '一起來塗色！', skip: '跳過',
+    tutSteps: [
+      '用方向鍵或 WASD 移動（手機上用滑的），把街道塗上顏色！',
+      '按空白鍵向前衝刺。手機上點一下螢幕或「衝刺」按鈕。',
+      '出現了一個墨水瓶！滾過去把它撿起來。',
+      '超級墨水！現在可以吃掉小噴噴了，快去抓那隻！',
+      '沒有超級墨水時，碰到小噴噴會被噴爆。衝刺撞暈牠，再回頭吃掉牠！'
+    ],
+    painted: (n, m) => n + ' / ' + m + ' 格',
+    tutDoneTitle: '準備好了！',
+    tutDoneText: '還有更多道具：<strong>炸彈</strong>會炸出一大片墨水，<strong>冰凍</strong>讓小噴噴動不了，<strong>加速</strong>讓你跑更快。60 秒內地盤比小噴噴多就贏了！',
+    chars: {
+      glob: ['咕嚕', '橘色', '全能型，沒有弱點。'],
+      momo: ['桃桃', '粉紅色', '兔兔跳：衝刺冷卻更快。'],
+      luna: ['露娜', '紫色', '九條命：道具效果更持久。'],
+      pip: ['啾啾', '黃色', '小短腿跑很快：移動速度更快。'],
+      berry: ['莓莓', '紅色', '多汁：每次濺墨範圍更大。']
+    },
+    levels: [
+      ['後巷', '兩隻慢吞吞的小噴噴，先熟悉街道吧。'],
+      ['市場街', '有一隻小噴噴會追著你跑，記得留意墨水瓶。'],
+      ['港口碼頭', '第三隻小噴噴加入塗色大隊。'],
+      ['雨中大道', '下雨了，轉角要小心。'],
+      ['老城區', '這裡道具出現得更頻繁，好好利用！'],
+      ['下水道', '綠色人孔蓋可以把你傳送到地圖另一邊。'],
+      ['霓虹街', '兩隻追蹤者！先引開牠們，再回頭塗色。'],
+      ['雪花公園', '新雪上的每一塊墨水都特別顯眼。'],
+      ['霧之丘', '大霧會把小噴噴藏起來，靠近才看得到。'],
+      ['市中心', '四隻小噴噴！能撿的道具全部撿起來。'],
+      ['暴風港', '閃電、大雨，還有傳送人孔蓋。'],
+      ['櫻桃巷', '夕陽下喘口氣，挑戰 3 顆星吧。'],
+      ['燈塔碼頭', '海邊的傳送門，用來逃跑超好用。'],
+      ['糖果市集', '石板路上有兩隻追蹤者，多多衝刺。'],
+      ['彩虹細雨', '雨中的小噴噴更快了，別停下來。'],
+      ['冰霜廣場', '雪地加傳送門，冰凍是你的好朋友。'],
+      ['迷霧花園', '又是大霧，待在自己的墨水附近。'],
+      ['星光大道', '霓虹夜晚和速度很快的追蹤者。'],
+      ['雷霆灣', '決戰高塔前的暴風雨。'],
+      ['墨水高塔', '最後一關，把它全部塗滿！']
+    ]
+  },
+  hans: {
+    title1: '喷墨', title2: '大胃王', langAria: '语言',
+    soundOn: '音效：开', soundOff: '音效：关',
+    level: n => '第 ' + n + ' 关', tutorial: '新手教学',
+    you: a => '你 ' + a + '%', rivals: b => '对手 ' + b + '%', dash: '冲刺',
+    stageAria: '从上方俯瞰的糖果小镇', charsAria: '选择角色', levelsAria: '选择关卡',
+    introTitle: '涂满街道，吃掉对手！',
+    introText: (n, w) => '<span class="heroName">' + n + '</span>滚过的地方都会变成<strong class="you">' + w + '</strong>，小喷喷会把它涂回<strong class="them">青绿色</strong>。60 秒内占领最多街道就赢了！',
+    introTip: '捡道具：<strong>墨水瓶</strong>、<strong>炸弹</strong>、<strong>冰冻</strong>、<strong>加速</strong>。用<strong>冲刺</strong>撞晕小喷喷，再回头吃掉它！',
+    play: '开始', playLevel: n => '开始第 ' + n + ' 关', tryAgain: '再试一次',
+    startTut: '开始新手教学', skipTut: '跳过，直接玩第 1 关', replayTut: '重看新手教学',
+    footer: '方向键或 WASD 移动 · 空格键冲刺 · 手机上滑动和点击',
+    locked: '未解锁', levelAria: (n, name) => '第 ' + n + ' 关，' + name, lockedAria: n => '第 ' + n + ' 关，未解锁',
+    winAll: '整座城市都涂满了！', win: '街道到手！', tie: '平手！', lose: '被涂过去了…',
+    starsAria: n => '3 颗星中的 ' + n + ' 颗', threeStars: '地盘达到对手的两倍，就能拿到 3 颗星。',
+    beatAll: n => '你通关了全部 ' + n + ' 关！下面可以重玩任何一关。',
+    next: (name, tip) => '下一关：' + name + '。' + tip,
+    loseTip: w => '小提示：在自己的' + w + '墨水上滚得比较快，经过青绿色会变慢。',
+    rush1: '最后 10 秒', rush2: '墨水冲刺！',
+    megaInk: '超级墨水！', kaboom: '轰隆！', freeze: '冰冻！', turbo: '加速！', bonk: '咚！', splat: '噗啦！', nice: '很好！',
+    chomps: ['啊呜！', '双连吃！', '三连吃！', '超级连吃！'],
+    tutBanner: '一起来涂色！', skip: '跳过',
+    tutSteps: [
+      '用方向键或 WASD 移动（手机上用滑的），把街道涂上颜色！',
+      '按空格键向前冲刺。手机上点一下屏幕或“冲刺”按钮。',
+      '出现了一个墨水瓶！滚过去把它捡起来。',
+      '超级墨水！现在可以吃掉小喷喷了，快去抓那只！',
+      '没有超级墨水时，碰到小喷喷会被喷爆。冲刺撞晕它，再回头吃掉它！'
+    ],
+    painted: (n, m) => n + ' / ' + m + ' 格',
+    tutDoneTitle: '准备好了！',
+    tutDoneText: '还有更多道具：<strong>炸弹</strong>会炸出一大片墨水，<strong>冰冻</strong>让小喷喷动不了，<strong>加速</strong>让你跑得更快。60 秒内地盘比小喷喷多就赢了！',
+    chars: {
+      glob: ['咕噜', '橙色', '全能型，没有弱点。'],
+      momo: ['桃桃', '粉红色', '兔兔跳：冲刺冷却更快。'],
+      luna: ['露娜', '紫色', '九条命：道具效果更持久。'],
+      pip: ['啾啾', '黄色', '小短腿跑很快：移动速度更快。'],
+      berry: ['莓莓', '红色', '多汁：每次溅墨范围更大。']
+    },
+    levels: [
+      ['后巷', '两只慢吞吞的小喷喷，先熟悉街道吧。'],
+      ['市场街', '有一只小喷喷会追着你跑，记得留意墨水瓶。'],
+      ['港口码头', '第三只小喷喷加入涂色大队。'],
+      ['雨中大道', '下雨了，转角要小心。'],
+      ['老城区', '这里道具出现得更频繁，好好利用！'],
+      ['下水道', '绿色井盖可以把你传送到地图另一边。'],
+      ['霓虹街', '两只追踪者！先引开它们，再回头涂色。'],
+      ['雪花公园', '新雪上的每一块墨水都特别显眼。'],
+      ['雾之丘', '大雾会把小喷喷藏起来，靠近才看得到。'],
+      ['市中心', '四只小喷喷！能捡的道具全部捡起来。'],
+      ['暴风港', '闪电、大雨，还有传送井盖。'],
+      ['樱桃巷', '夕阳下喘口气，挑战 3 颗星吧。'],
+      ['灯塔码头', '海边的传送门，用来逃跑超好用。'],
+      ['糖果市集', '石板路上有两只追踪者，多多冲刺。'],
+      ['彩虹细雨', '雨中的小喷喷更快了，别停下来。'],
+      ['冰霜广场', '雪地加传送门，冰冻是你的好朋友。'],
+      ['迷雾花园', '又是大雾，待在自己的墨水附近。'],
+      ['星光大道', '霓虹夜晚和速度很快的追踪者。'],
+      ['雷霆湾', '决战高塔前的暴风雨。'],
+      ['墨水高塔', '最后一关，把它全部涂满！']
+    ]
+  }
+};
+const LANG_TAG = { en: 'en', hant: 'zh-Hant', hans: 'zh-Hans' };
+let lang = '';
+try { lang = localStorage.getItem('inkchomp.lang') || ''; } catch (e) {}
+if (!I18N[lang]) {
+  const n = ((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase();
+  lang = /^zh-(tw|hk|mo|hant)/.test(n) ? 'hant' : n.startsWith('zh') ? 'hans' : 'en';
+}
+const t = (k, ...a) => { const v = k in I18N[lang] ? I18N[lang][k] : I18N.en[k]; return typeof v === 'function' ? v(...a) : v; };
+const lvName = i => t('levels')[i][0], lvTip = i => t('levels')[i][1];
+const charText = c => { const [name, word, perk] = t('chars')[c.id]; return { name, word, perk }; };
+/* Canvas text: Bungee for English, a heavy Noto face for Chinese. */
+const cf = px => lang === 'en' ? Math.round(px) + 'px Bungee, "Arial Black", sans-serif'
+  : '900 ' + Math.round(px) + 'px ' + (lang === 'hant' ? '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei"' : '"Noto Sans SC", "PingFang SC", "Microsoft YaHei"') + ', sans-serif';
+
 /* Candy-coloured themes: pale streets, puffy pastel rooftops. No street or roof uses orange or teal, so the ink always stands out. */
 const CANDY = [['#ffb3d1', '#f27fae'], ['#cdb6ff', '#a185ec'], ['#ffe68f', '#e9c357'], ['#a9dcff', '#6fb4ec']];
 const NEON = { asp: ['#f8efff', '#ecdfff'], roofs: [['#ff8fd0', '#df5cae'], ['#b28cff', '#8a62ee'], ['#7fc4ff', '#4f9be6'], ['#ffa6e6', '#e36ec9']],
@@ -413,11 +680,11 @@ let muted = false, ac = null;
 let freeze = 0, boost = 0, dashT = 0, dashCD = 0, combo = 0, comboT = 0, rush = false;
 /* Playable characters. Each has its own ink colour, kept well away from the rivals' teal, and one small perk. */
 const CHARS = [
-  { id: 'glob',  name: 'Glob',  word: 'orange', ink: ['#ff8a1f', '#ffd7a6', '#b55200', '#d96500'], acc: 'glob',  perk: 'All-rounder. No weak spots.', p: {} },
-  { id: 'momo',  name: 'Momo',  word: 'pink',   ink: ['#ff6fae', '#ffd6e8', '#c23a78', '#d63c82'], acc: 'bunny', perk: 'Bunny hop: dash recharges faster.', p: { dashCD: 2.4 } },
-  { id: 'luna',  name: 'Luna',  word: 'purple', ink: ['#9b6bff', '#e6dbff', '#5f35c4', '#7346e0'], acc: 'kitty', perk: 'Nine lives: power-ups last longer.', p: { power: 1.35 } },
-  { id: 'pip',   name: 'Pip',   word: 'yellow', ink: ['#ffc21a', '#fff2b8', '#b88400', '#a07000'], acc: 'chick', perk: 'Tiny legs, big hurry: rolls faster.', p: { speed: 1.08 } },
-  { id: 'berry', name: 'Berry', word: 'red',    ink: ['#ff4f64', '#ffd3d9', '#b81d33', '#d42b42'], acc: 'berry', perk: 'Juicy: every splash is bigger.', p: { splash: 0.8 } }
+  { id: 'glob', ink: ['#ff8a1f', '#ffd7a6', '#b55200', '#d96500'], acc: 'glob', p: {} },
+  { id: 'momo', ink: ['#ff6fae', '#ffd6e8', '#c23a78', '#d63c82'], acc: 'bunny', p: { dashCD: 2.4 } },
+  { id: 'luna', ink: ['#9b6bff', '#e6dbff', '#5f35c4', '#7346e0'], acc: 'kitty', p: { power: 1.35 } },
+  { id: 'pip', ink: ['#ffc21a', '#fff2b8', '#b88400', '#a07000'], acc: 'chick', p: { speed: 1.08 } },
+  { id: 'berry', ink: ['#ff4f64', '#ffd3d9', '#b81d33', '#d42b42'], acc: 'berry', p: { splash: 0.8 } }
 ];
 const RIVAL_ACC = ['horns', 'antenna', 'bow', 'sprout'];
 let hero = CHARS[0];
@@ -607,7 +874,7 @@ function makeWeather() {
 
 function setup(lv) {
   level = lv;
-  L = LEVELS[lv - 1]; TH = THEMES[L.theme];
+  L = lv === 0 ? TUT_LV : LEVELS[lv - 1]; TH = THEMES[L.theme];
   pickGrid();
   genMaze();
   seed = rnd(1e9);
@@ -630,7 +897,7 @@ function setup(lv) {
   tanks = []; parts = []; floats = [];
   timeLeft = ROUND; frenzy = 0; tankTimer = 3; shake = 0; flash = 0; boltT = 5;
   freeze = 0; boost = 0; dashT = 0; dashCD = 0; combo = 0; comboT = 0; rush = false;
-  banner = { s1: 'Level ' + lv, s2: L.name.toUpperCase(), life: 2.2 };
+  banner = lv === 0 ? { s1: t('tutorial'), s2: t('tutBanner'), life: 2.2 } : { s1: t('level', lv), s2: lvName(lv - 1).toUpperCase(), life: 2.2 };
   makeWeather();
   resize();
   paintTile(player.cx, player.cy, 1);
@@ -934,31 +1201,31 @@ function arrive(e) {
   }
 }
 
-function pickUp(t) {
-  const say = s => floats.push({ x: t.x + 0.5, y: t.y, s, life: 1.1 });
-  if (t.k === 'ink') {
-    burst(t.x, t.y, 1, 3 + splashBonus());
+function pickUp(tk) {
+  const say = s => floats.push({ x: tk.x + 0.5, y: tk.y, s, life: 1.1 });
+  if (tk.k === 'ink') {
+    burst(tk.x, tk.y, 1, 3 + splashBonus());
     frenzy = 6 * pw();
-    say('MEGA INK!');
+    say(t('megaInk'));
     beep(520, 0.12); setTimeout(() => beep(780, 0.2), 90);
-  } else if (t.k === 'bomb') {
-    burst(t.x, t.y, 1, 4.3 + splashBonus());
+  } else if (tk.k === 'bomb') {
+    burst(tk.x, tk.y, 1, 4.3 + splashBonus());
     if (!calm) shake = 0.6;
     flash = Math.max(flash, 0.25);
-    say('KABOOM!');
+    say(t('kaboom'));
     beep(90, 0.5, 'sawtooth', 0.09);
-    for (const r of rivals) if (!r.dead && Math.hypot(px(r) - t.x, py(r) - t.y) <= 3.6) splat(r, 1);
-  } else if (t.k === 'freeze') {
+    for (const r of rivals) if (!r.dead && Math.hypot(px(r) - tk.x, py(r) - tk.y) <= 3.6) splat(r, 1);
+  } else if (tk.k === 'freeze') {
     freeze = 4.5 * pw();
     for (const r of rivals) if (!r.dead) for (let i = 0; i < 8; i++) {
       const a = Math.random() * 6.283;
       parts.push({ x: px(r) + 0.5, y: py(r) + 0.5, vx: Math.cos(a) * 3, vy: Math.sin(a) * 3, life: 0.5, c: '#d9f4ff', r: 0.08 });
     }
-    say('FREEZE!');
+    say(t('freeze'));
     beep(1200, 0.25, 'sine', 0.06); setTimeout(() => beep(1600, 0.3, 'sine', 0.05), 120);
   } else {
     boost = 5 * pw();
-    say('TURBO!');
+    say(t('turbo'));
     beep(400, 0.1); setTimeout(() => beep(800, 0.1), 60); setTimeout(() => beep(1200, 0.15), 120);
   }
 }
@@ -986,6 +1253,7 @@ function steer(x, y) {
 function dash() {
   if (state !== 'play' || player.dead || dashCD > 0 || (!player.dx && !player.dy && !player.wx && !player.wy)) return;
   dashT = 0.3; dashCD = dashMax();
+  if (tut) tut.dashed = true;
   beep(260, 0.18, 'sawtooth', 0.04); setTimeout(() => beep(520, 0.12, 'triangle', 0.05), 50);
 }
 
@@ -998,10 +1266,11 @@ function splat(e, byTeam) {
   e.cx = e.home[0]; e.cy = e.home[1]; e.t = 0; e.dx = 0; e.dy = 0;
   if (e === player) {
     e.wx = 0; e.wy = 0; frenzy = 0; boost = 0; dashT = 0;
-    floats.push({ x: x + 0.5, y, s: 'SPLAT!', life: 1 });
+    floats.push({ x: x + 0.5, y, s: t('splat'), life: 1 });
     beep(180, 0.4, 'sawtooth', 0.07);
   } else {
-    const words = ['CHOMP!', 'DOUBLE CHOMP!', 'TRIPLE CHOMP!', 'MEGA CHOMP!'];
+    const words = t('chomps');
+    if (tut) { if (frenzy > 0) tut.chompF = true; else tut.chompS = true; }
     floats.push({ x: x + 0.5, y, s: words[Math.min(3, combo - 1)], life: 1 + 0.2 * combo });
     const up = Math.pow(1.25, combo - 1);
     beep(300 * up, 0.08); setTimeout(() => beep(600 * up, 0.15), 70);
@@ -1009,7 +1278,7 @@ function splat(e, byTeam) {
 }
 
 function update(dt) {
-  timeLeft -= dt;
+  if (!tut) timeLeft -= dt;
   if (frenzy > 0) frenzy = Math.max(0, frenzy - dt);
   if (freeze > 0) freeze = Math.max(0, freeze - dt);
   if (boost > 0) boost = Math.max(0, boost - dt);
@@ -1020,9 +1289,9 @@ function update(dt) {
     parts.push({ x: px(player) + 0.5, y: py(player) + 0.5, vx: 0, vy: 0, life: 0.25, c: COL.youL, r: 0.3 });
   }
   if (boost > 0 && Math.random() < 0.5) parts.push({ x: px(player) + 0.5 - player.fx * 0.4, y: py(player) + 0.5 - player.fy * 0.4, vx: -player.fx * 3, vy: -player.fy * 3, life: 0.3, c: '#ffe14d', r: 0.07 });
-  if (!rush && timeLeft <= 10) {
+  if (!tut && !rush && timeLeft <= 10) {
     rush = true;
-    banner = { s1: 'Final 10 seconds', s2: 'INK RUSH!', life: 2 };
+    banner = { s1: t('rush1'), s2: t('rush2'), life: 2 };
     beep(660, 0.12); setTimeout(() => beep(660, 0.12), 160); setTimeout(() => beep(990, 0.25), 320);
   }
   for (const e of [player, ...rivals]) {
@@ -1042,14 +1311,14 @@ function update(dt) {
       else if (dashT > 0) {
         if (r.stun <= 0) {
           r.stun = 1.8;
-          floats.push({ x: px(r) + 0.5, y: py(r), s: 'BONK!', life: 0.8 });
+          floats.push({ x: px(r) + 0.5, y: py(r), s: t('bonk'), life: 0.8 });
           beep(160, 0.12, 'square', 0.06);
           if (!calm) shake = Math.max(shake, 0.2);
         }
-      } else if (player.inv <= 0 && r.inv <= 0.5) { splat(player, 2); break; }
+      } else if (!tut && player.inv <= 0 && r.inv <= 0.5) { splat(player, 2); break; }
     }
   }
-  tankTimer -= dt;
+  if (!tut) tankTimer -= dt;
   if (tankTimer <= 0 && tanks.length < 2) {
     for (let tries = 0; tries < 40; tries++) {
       const x = 1 + rnd(W - 2), y = 1 + rnd(H - 2);
@@ -1061,7 +1330,8 @@ function update(dt) {
     }
     tankTimer = L.tank;
   }
-  if (timeLeft <= 0) { timeLeft = 0; finish(); }
+  if (tut) tutTick(dt);
+  else if (timeLeft <= 0) { timeLeft = 0; finish(); }
 }
 
 function fx(dt) {
@@ -1264,22 +1534,25 @@ function applyHero(c) {
   st.setProperty('--you', ink); st.setProperty('--you-lite', lite); st.setProperty('--you-deep', deep); st.setProperty('--you-text', text);
   COL.you = ink; COL.youL = lite; COL.youD = deep;
   try { localStorage.setItem('inkchomp.char', c.id); } catch (e) {}
-  document.querySelectorAll('.heroName').forEach(n => { n.textContent = c.name; });
-  const w = $('inkWord'); if (w) w.textContent = c.word;
-  $('perk').innerHTML = '<strong>' + c.name + '</strong> · ' + c.perk;
+  const ct = charText(c);
+  $('perk').innerHTML = '<strong>' + ct.name + '</strong> · ' + ct.perk;
   document.querySelectorAll('#chars button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.id === c.id)));
   if (inkG) buildScene();
+  renderCard();
 }
 function renderChars() {
   const box = $('chars'), d = Math.min(2, window.devicePixelRatio || 1);
+  box.textContent = '';
   CHARS.forEach(c => {
+    const ct = charText(c);
     const b = document.createElement('button'), cv2 = document.createElement('canvas');
     b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.id = c.id;
-    b.setAttribute('aria-label', c.name + ', ' + c.perk);
+    b.setAttribute('aria-label', ct.name + ', ' + ct.perk);
+    b.setAttribute('aria-checked', String(c.id === hero.id));
     cv2.width = cv2.height = 48 * d;
     const g = cv2.getContext('2d'); g.scale(d, d);
     creature(g, 24, 27, 13, { fx: 0, fy: 0, body: c.ink[0], lite: c.ink[1], deep: c.ink[2], isPlayer: true, gape: 0, acc: c.acc });
-    const n = document.createElement('span'); n.textContent = c.name;
+    const n = document.createElement('span'); n.textContent = ct.name;
     b.append(cv2, n);
     b.addEventListener('click', () => { applyHero(c); beep(660, 0.08, 'triangle', 0.05); });
     box.appendChild(b);
@@ -1494,7 +1767,7 @@ function draw() {
   }
   if (flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + (flash * 0.6) + ')'; ctx.fillRect(0, 0, w, h); }
   ctx.textAlign = 'center';
-  ctx.font = Math.round(T * 0.8) + 'px Bungee, "Arial Black", sans-serif';
+  ctx.font = cf(T * 0.8);
   for (const f of floats) {
     ctx.globalAlpha = Math.min(1, f.life * 2);
     const fxp = Math.min(Math.max(f.x * T, T * 3.2), (W - 3.2) * T);
@@ -1505,13 +1778,13 @@ function draw() {
   if (banner && state === 'play') {
     ctx.globalAlpha = Math.min(1, banner.life * 2);
     let size = T * 1.2;
-    ctx.font = Math.round(size) + 'px Bungee, "Arial Black", sans-serif';
+    ctx.font = cf(size);
     const tw = ctx.measureText(banner.s2).width;
-    if (tw > w * 0.88) { size *= w * 0.88 / tw; ctx.font = Math.round(size) + 'px Bungee, "Arial Black", sans-serif'; }
+    if (tw > w * 0.88) { size *= w * 0.88 / tw; ctx.font = cf(size); }
     ctx.lineWidth = size * 0.22; ctx.strokeStyle = COL.night;
     ctx.strokeText(banner.s2, w / 2, h * 0.42 + size * 1.1);
     ctx.fillStyle = COL.you; ctx.fillText(banner.s2, w / 2, h * 0.42 + size * 1.1);
-    ctx.font = Math.round(T * 0.7) + 'px Bungee, "Arial Black", sans-serif';
+    ctx.font = cf(T * 0.7);
     ctx.lineWidth = T * 0.18;
     ctx.strokeText(banner.s1, w / 2, h * 0.42); ctx.fillStyle = '#fff'; ctx.fillText(banner.s1, w / 2, h * 0.42);
     ctx.globalAlpha = 1;
@@ -1525,13 +1798,13 @@ function hud(force) {
   const a = Math.round(100 * counts[1] / openCount), b = Math.round(100 * counts[2] / openCount);
   const s = Math.ceil(timeLeft), fz = Math.ceil(frenzy);
   const dc = Math.ceil(dashCD * 10);
-  const key = a + '|' + b + '|' + s + '|' + fz + '|' + level + '|' + dc;
+  const key = a + '|' + b + '|' + s + '|' + fz + '|' + level + '|' + dc + '|' + lang;
   if (!force && key === lastHud) return;
   lastHud = key;
   $('barYou').style.width = a + '%'; $('barThem').style.width = b + '%';
-  $('pctYou').textContent = 'You ' + a + '%'; $('pctThem').textContent = 'Rivals ' + b + '%';
-  $('clock').textContent = s; $('clock').classList.toggle('low', s <= 10);
-  $('lvl').textContent = 'Level ' + level;
+  $('pctYou').textContent = t('you', a); $('pctThem').textContent = t('rivals', b);
+  $('clock').textContent = tut ? '\u2014' : s; $('clock').classList.toggle('low', !tut && s <= 10);
+  $('lvl').textContent = level === 0 ? t('tutorial') : t('level', level);
   const d = $('dash');
   d.style.setProperty('--fill', Math.round(100 * (1 - dashCD / dashMax())) + '%');
   d.classList.toggle('cool', dashCD > 0);
@@ -1555,16 +1828,10 @@ function finish() {
     try { localStorage.setItem('inkchomp.best', best); } catch (e) {}
     beep(520, 0.15); setTimeout(() => beep(660, 0.15), 140); setTimeout(() => beep(880, 0.3), 280);
   } else beep(200, 0.5, 'sawtooth', 0.06);
-  $('cardTitle').textContent = won ? (lastLevel ? 'Whole city painted!' : 'Streets claimed!') : counts[1] === counts[2] ? 'Dead heat' : 'Out-inked';
-  $('cardText').innerHTML = (won ? '<span class="stars" aria-label="' + got + ' of 3 stars">' + starHtml(got) + '</span><br>' : '') +
-    '<strong class="you">You ' + a + '%</strong> · <strong class="them">Rivals ' + b + '%</strong>' +
-    (won && got < 3 ? '<br>Get double the rivals\u2019 turf for 3 stars.' : '');
-  $('cardTip').textContent = won
-    ? (lastLevel ? 'You beat all ' + LEVELS.length + ' blocks. Replay any of them below.' : 'Next: ' + LEVELS[level].name + '. ' + LEVELS[level].tip)
-    : 'Tip: you roll faster on your own orange and slower through teal.';
-  $('go').textContent = won ? (lastLevel ? 'Play level 1' : 'Level ' + (level + 1)) : 'Try again';
+  result = { won, lastLevel, a, b, got, tie: counts[1] === counts[2] };
   $('go').dataset.next = won ? (lastLevel ? 1 : level + 1) : level;
-  renderLevels();
+  cardMode = 'result';
+  renderCard();
   $('card').hidden = false;
   $('go').focus();
 }
@@ -1578,28 +1845,172 @@ function starHtml(n) {
 function renderLevels() {
   const box = $('levels');
   const total = stars.reduce((a, n) => a + (n || 0), 0);
-  $('cardFoot').textContent = (total ? '★ ' + total + ' / ' + LEVELS.length * 3 + ' · ' : '') + 'Arrows or WASD to move · Space to dash';
+  $('cardFoot').textContent = (total ? '★ ' + total + ' / ' + LEVELS.length * 3 + ' · ' : '') + t('footer');
   box.textContent = '';
   LEVELS.forEach((lv, i) => {
     const n = i + 1, b = document.createElement('button');
     b.type = 'button'; b.id = 'lv' + n; b.textContent = n;
     if (n <= best) { const sm = document.createElement('small'); sm.textContent = '★★★'.slice(0, stars[i] || 0) + '☆☆☆'.slice(stars[i] || 0); b.appendChild(sm); }
-    b.title = n <= best ? lv.name : 'Locked';
-    b.setAttribute('aria-label', 'Level ' + n + (n <= best ? ', ' + lv.name : ', locked'));
+    b.title = n <= best ? lvName(i) : t('locked');
+    b.setAttribute('aria-label', n <= best ? t('levelAria', n, lvName(i)) : t('lockedAria', n));
     if (n > best) b.disabled = true; else if (n < best) b.classList.add('done');
     b.addEventListener('click', () => { $('go').dataset.next = n; start(); });
     box.appendChild(b);
   });
 }
 
-function start() {
+/* The card has three moods: the intro, a round's result, and the end of the tutorial. */
+let cardMode = 'intro', result = null;
+let tutDone = false;
+try { tutDone = localStorage.getItem('inkchomp.tut') === '1'; } catch (e) {}
+if (best > 1) tutDone = true;
+function renderCard() {
+  const ct = charText(hero), next = +$('go').dataset.next || 1;
+  let title, text, tip = '', go;
+  if (cardMode === 'tut') {
+    title = t('tutDoneTitle'); text = t('tutDoneText'); go = t('playLevel', 1);
+  } else if (cardMode === 'result' && result) {
+    const r = result;
+    title = r.won ? (r.lastLevel ? t('winAll') : t('win')) : r.tie ? t('tie') : t('lose');
+    text = (r.won ? '<span class="stars" aria-label="' + t('starsAria', r.got) + '">' + starHtml(r.got) + '</span><br>' : '') +
+      '<strong class="you">' + t('you', r.a) + '</strong> · <strong class="them">' + t('rivals', r.b) + '</strong>' +
+      (r.won && r.got < 3 ? '<br>' + t('threeStars') : '');
+    tip = r.won ? (r.lastLevel ? t('beatAll', LEVELS.length) : t('next', lvName(level), lvTip(level))) : t('loseTip', ct.word);
+    go = r.won ? (r.lastLevel ? t('playLevel', 1) : t('level', level + 1)) : t('tryAgain');
+  } else {
+    title = t('introTitle'); text = t('introText', ct.name, ct.word); tip = t('introTip');
+    go = !tutDone ? t('startTut') : next > 1 ? t('playLevel', next) : t('play');
+  }
+  $('cardTitle').textContent = title;
+  $('cardText').innerHTML = text;
+  $('cardTip').innerHTML = tip; $('cardTip').hidden = !tip;
+  $('go').textContent = go;
+  $('tutBtn').textContent = tutDone ? t('replayTut') : t('skipTut');
+  renderLevels();
+}
+
+function initAudio() {
   if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
   if (ac && ac.state === 'suspended') ac.resume();
+}
+function start() {
+  initAudio();
+  tut = null; $('coach').hidden = true;
   setup(+$('go').dataset.next || 1);
   $('card').hidden = true;
   state = 'play';
   beep(440, 0.1);
   startMusic();
+}
+
+/* ---------- tutorial: five short lessons on a quiet block ---------- */
+let tut = null;
+const TUT_PAINT = 12;
+function tilesAround(minD, maxD) {
+  const dist = new Int16Array(W * H).fill(-1), q = [[player.cx, player.cy]], hits = [];
+  dist[player.cy * W + player.cx] = 0;
+  for (let i = 0; i < q.length; i++) {
+    const [x, y] = q[i], d = dist[y * W + x];
+    if (d >= minD && d <= maxD) hits.push([x, y]);
+    for (const [dx, dy] of DIRS) {
+      const nx = x + dx, ny = y + dy;
+      if (open(nx, ny) && dist[ny * W + nx] < 0) { dist[ny * W + nx] = d + 1; q.push([nx, ny]); }
+    }
+  }
+  return hits.length ? hits[rnd(hits.length)] : q[q.length - 1];
+}
+function tutRival() {
+  const [x, y] = tilesAround(5, 8), r = mk(x, y, 2, 'painter', L.sp);
+  r.wander = L.wd; r.inv = 0.6;
+  rivals.push(r);
+  for (let i = 0; i < 10; i++) {
+    const a = Math.random() * 6.283;
+    parts.push({ x: x + 0.5, y: y + 0.5, vx: Math.cos(a) * 3, vy: Math.sin(a) * 3, life: 0.5, c: COL.them, r: 0.1 });
+  }
+}
+function startTutorial() {
+  initAudio();
+  tut = { step: 0, base: 0, dashed: false, chompF: false, chompS: false, wait: 0, shown: '' };
+  setup(0);
+  tut.base = counts[1];
+  $('card').hidden = true;
+  $('coach').hidden = false;
+  state = 'play';
+  renderCoach();
+  beep(440, 0.1);
+  startMusic();
+}
+function renderCoach() {
+  if (!tut) return;
+  const steps = t('tutSteps'), k = Math.min(tut.step, steps.length - 1);
+  $('coachText').textContent = steps[k];
+  let dots = '';
+  for (let i = 0; i < steps.length; i++) dots += i < tut.step ? '●' : i === tut.step ? '◉' : '○';
+  $('coachDots').textContent = dots;
+  $('coachProg').textContent = tut.step === 0 ? t('painted', Math.min(TUT_PAINT, counts[1] - tut.base), TUT_PAINT) : '';
+  $('coachSkip').textContent = t('skip');
+}
+function tutTick(dt) {
+  if (tut.wait > 0) {
+    tut.wait -= dt;
+    if (tut.wait <= 0) tutNext();
+    return;
+  }
+  const S = tut.step;
+  let done = false;
+  if (S === 0) {
+    const n = Math.min(TUT_PAINT, counts[1] - tut.base);
+    if (tut.shown !== String(n)) { tut.shown = String(n); renderCoach(); }
+    done = n >= TUT_PAINT;
+  } else if (S === 1) done = tut.dashed;
+  else if (S === 2) done = frenzy > 0;
+  else if (S === 3) { if (frenzy < 3) frenzy = 6 * pw(); done = tut.chompF; }
+  else if (S === 4) done = tut.chompS;
+  if (done) {
+    floats.push({ x: px(player) + 0.5, y: py(player) - 0.3, s: t('nice'), life: 1.1 });
+    beep(660, 0.1, 'triangle', 0.06); setTimeout(() => beep(990, 0.18, 'triangle', 0.06), 90);
+    tut.wait = 0.9;
+  }
+}
+function tutNext() {
+  tut.step++;
+  if (tut.step === 2) { const [x, y] = tilesAround(3, 6); tanks.push({ x, y, k: 'ink' }); }
+  if (tut.step === 3) { frenzy = 6 * pw(); tutRival(); }
+  if (tut.step === 4) { frenzy = 0; rivals = []; tut.chompS = false; tutRival(); }
+  if (tut.step >= 5) { endTutorial('tut'); return; }
+  renderCoach();
+}
+function endTutorial(mode) {
+  tut = null;
+  tutDone = true;
+  try { localStorage.setItem('inkchomp.tut', '1'); } catch (e) {}
+  state = 'over';
+  stopMusic();
+  $('coach').hidden = true;
+  cardMode = mode;
+  $('go').dataset.next = 1;
+  renderCard();
+  $('card').hidden = false;
+  $('go').focus();
+}
+
+/* ---------- language switching ---------- */
+function applyLang(l) {
+  lang = I18N[l] ? l : 'en';
+  try { localStorage.setItem('inkchomp.lang', lang); } catch (e) {}
+  document.documentElement.lang = LANG_TAG[lang];
+  $('t1').textContent = t('title1'); $('t2').textContent = t('title2');
+  $('mute').textContent = muted ? t('soundOff') : t('soundOn');
+  $('dash').textContent = t('dash'); $('dash').setAttribute('aria-label', t('dash'));
+  cv.setAttribute('aria-label', t('stageAria'));
+  $('chars').setAttribute('aria-label', t('charsAria'));
+  $('levels').setAttribute('aria-label', t('levelsAria'));
+  $('langs').setAttribute('aria-label', t('langAria'));
+  document.querySelectorAll('#langs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+  renderChars();
+  applyHero(hero);
+  if (player) hud(true);
+  renderCoach();
 }
 
 function resize() {
@@ -1644,27 +2055,32 @@ addEventListener('touchend', () => {
   touching = false;
 });
 $('dash').addEventListener('click', dash);
-$('go').addEventListener('click', start);
+$('go').addEventListener('click', () => { if (cardMode === 'intro' && !tutDone) startTutorial(); else start(); });
+$('tutBtn').addEventListener('click', () => {
+  if (tutDone) { startTutorial(); return; }
+  tutDone = true;
+  try { localStorage.setItem('inkchomp.tut', '1'); } catch (e) {}
+  $('go').dataset.next = 1;
+  start();
+});
+$('coachSkip').addEventListener('click', () => endTutorial('intro'));
+document.querySelectorAll('#langs button').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
 $('mute').addEventListener('click', () => {
   muted = !muted;
-  $('mute').textContent = muted ? 'Sound off' : 'Sound on';
+  $('mute').textContent = muted ? t('soundOff') : t('soundOn');
   if (master) master.gain.value = muted ? 0 : 0.6;
 });
 addEventListener('resize', resize);
 
 /* Boot: show a half-painted block behind the title card. */
-renderChars();
-applyHero(hero);
 const startAt = Math.min(best, LEVELS.length);
+$('go').dataset.next = startAt;
 setup(startAt);
 banner = null;
 for (let i = 0; i < 200; i++) { for (const r of rivals) advance(r, 0.1); }
 { const ghost = mk(player.cx, player.cy, 1, 'painter', 6);
   for (let i = 0; i < 90; i++) { const d = bfsStep(ghost, (x, y) => paint[y][x] !== 1); if (!d) break; ghost.cx += d[0]; ghost.cy += d[1]; paintTile(ghost.cx, ghost.cy, 1); } }
-hud(true);
-$('go').dataset.next = startAt;
-if (startAt > 1) $('go').textContent = 'Play level ' + startAt;
-renderLevels();
+applyLang(lang);
 requestAnimationFrame(frame);
 })();
 </script>
