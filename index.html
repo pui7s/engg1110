@@ -217,17 +217,17 @@ canvas {
   position: absolute;
   inset: 0;
   margin: auto;
-  width: min(100%, 340px);
+  width: min(100%, 380px);
   height: max-content;
   max-height: 100%;
   box-sizing: border-box;
   background: rgba(255, 250, 253, 0.97);
   border: 3px solid var(--line);
   border-radius: 24px;
-  padding: 22px 20px;
+  padding: 16px 18px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 8px;
   text-align: center;
   box-shadow: 0 8px 0 #eadfff, 0 22px 44px rgba(120, 90, 190, 0.28);
 }
@@ -235,7 +235,7 @@ canvas {
   margin: 0;
   font-family: var(--display);
   font-weight: 400;
-  font-size: 30px;
+  font-size: 28px;
   line-height: 1.05;
   text-wrap: balance;
   color: var(--chalk);
@@ -303,6 +303,30 @@ canvas {
 .coachRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--dim); }
 .dots { letter-spacing: 3px; color: var(--you); }
 #coachSkip { font: inherit; font-size: 12px; font-weight: 800; color: var(--dim); background: none; border: 0; text-decoration: underline; cursor: pointer; }
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.modes button {
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 9px 6px 8px;
+  border-radius: 16px;
+  border: 2px solid var(--line);
+  background: #fff;
+  color: var(--dim);
+  cursor: pointer;
+}
+.modes b { font-family: var(--display); font-weight: var(--dw, 400); font-size: 16px; color: var(--chalk); }
+.modes small { font-size: 11px; font-weight: 800; line-height: 1.2; }
+.modes button[aria-selected="true"] { border-color: var(--you); background: var(--you-lite); box-shadow: 0 3px 0 var(--you-deep); }
+.modes button[aria-selected="true"] small { color: var(--chalk); }
+.modes [data-mode="classic"][aria-selected="true"] { background: #1c1544; border-color: #3b2f7a; box-shadow: 0 3px 0 #0a0720; }
+.modes [data-mode="classic"][aria-selected="true"] b { color: #ff8a1f; }
+.modes [data-mode="classic"][aria-selected="true"] small { color: #a79fd6; }
+.modes button:focus-visible { outline: 3px solid var(--chalk); outline-offset: 2px; }
+body.classic canvas { box-shadow: 0 0 0 4px #3b2f7a, 0 0 0 7px #1c1544, 0 18px 36px rgba(18, 13, 46, 0.45); }
+body.classic #dash { visibility: hidden; }
 .chars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .chars button {
   display: flex;
@@ -319,11 +343,11 @@ canvas {
   border-radius: 14px;
   cursor: pointer;
 }
-.chars canvas { width: 48px; height: 48px; border-radius: 0; box-shadow: none; }
+.chars canvas { width: 42px; height: 42px; border-radius: 0; box-shadow: none; }
 .chars button[aria-checked="true"] { border-color: var(--you); color: var(--you-text); box-shadow: 0 3px 0 var(--you-deep); }
 .chars button:focus-visible { outline: 3px solid var(--chalk); outline-offset: 2px; }
 .perk { font-size: 13px !important; margin-top: -6px !important; }
-.levels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.levels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
 .levels button {
   display: flex;
   flex-direction: column;
@@ -335,7 +359,7 @@ canvas {
   background: #fff;
   border: 2px solid var(--line);
   border-radius: 10px;
-  padding: 7px 0;
+  padding: 5px 0;
   cursor: pointer;
   font-variant-numeric: tabular-nums;
 }
@@ -391,6 +415,10 @@ canvas {
       <button type="button" data-lang="hant">繁體中文</button>
       <button type="button" data-lang="hans">简体中文</button>
     </div>
+    <div class="modes" id="modes" role="tablist" aria-label="Game mode">
+      <button type="button" role="tab" data-mode="adv"><b id="mAdv">Adventure</b><small id="mAdvSub">20 levels</small></button>
+      <button type="button" role="tab" data-mode="classic"><b id="mCl">Classic</b><small id="mClSub">The original</small></button>
+    </div>
     <h1 id="cardTitle">Paint the alleys. Eat the rivals.</h1>
     <p id="cardText">Everywhere <span class="heroName">Glob</span> rolls turns <strong class="you" id="inkWord">orange</strong>. The Squirts paint it <strong class="them">teal</strong>. Own the most street in 60 seconds.</p>
     <p id="cardTip">Grab power-ups: <strong>ink tank</strong>, <strong>bomb</strong>, <strong>freeze</strong>, <strong>turbo</strong>. <strong>Dash</strong> through a Squirt to stun it, then chomp it.</p>
@@ -430,6 +458,14 @@ const LEVELS = [
   { theme: 'storm',    n: 4, h: 2, sp: 4.1, wd: 0.24, tank: 4.5, warps: true },
   { theme: 'tower',    n: 4, h: 2, sp: 4.2, wd: 0.22, tank: 4.4, warps: true }
 ];
+/* Game modes: 'adv' is the 20-level adventure, 'classic' is the very first version of the game. */
+let mode = 'adv', cBest = 1;
+try { if (localStorage.getItem('inkchomp.mode') === 'classic') mode = 'classic'; } catch (e) {}
+try { cBest = Math.max(1, +localStorage.getItem('inkchomp.classic') || 1); } catch (e) {}
+const CLASSIC = { night: '#120d2e', floor: '#261d57', you: '#ff8a1f', youL: '#ffd7a6', them: '#18cfc0', themL: '#c4fff8', chalk: '#f3efff' };
+/* The original difficulty curve: one more Squirt every other level, a little faster every level, no cap. */
+const classicLevel = lv => ({ theme: 'night', classic: true, n: Math.min(4, 2 + Math.floor((lv - 1) / 2)),
+  sp: Math.min(6, 3.2 + 0.35 * (lv - 1)), wd: Math.max(0.1, 0.5 - 0.06 * lv), tank: 6.5 });
 /* The tutorial block: no Squirts until the lessons call for them, and no random power-ups. */
 const TUT_LV = { theme: 'night', n: 0, h: 0, sp: 2.2, wd: 0.5, tank: 999 };
 /* ---------- languages: English, Traditional Chinese, Simplified Chinese ---------- */
@@ -445,6 +481,13 @@ const I18N = {
     introTip: 'Grab power-ups: <strong>ink bottle</strong>, <strong>bomb</strong>, <strong>freeze</strong>, <strong>turbo</strong>. <strong>Dash</strong> through a Squirt to stun it, then chomp it.',
     play: 'Play', playLevel: n => 'Play level ' + n, tryAgain: 'Try again',
     startTut: 'Start the tutorial', skipTut: 'Skip to level 1', replayTut: 'Replay the tutorial',
+    modesAria: 'Game mode', modeAdv: 'Adventure', modeAdvSub: '20 levels \u00b7 power-ups \u00b7 friends', modeClassic: 'Classic', modeClassicSub: 'The original \u00b7 endless',
+    classicTitle: 'The original Ink Chomp',
+    classicText: 'Roll around the night maze painting it <strong class="you">orange</strong>. The Squirts paint it <strong class="them">teal</strong>. Own the most street in 60 seconds.',
+    classicTip: 'Just you and the white <strong>ink drop</strong>: grab one to chomp Squirts for 6 seconds. No dash, no other power-ups, no level cap.',
+    classicGo: 'Play classic', classicNext: n => 'Level ' + n + ' brings a fresh maze and faster Squirts.',
+    classicLose: 'Tip: you roll faster on your own orange and slower through teal.',
+    classicFoot: n => 'Furthest level reached: ' + n + ' \u00b7 Arrows, WASD or swipe',
     footer: 'Arrows or WASD to move · Space to dash · Swipe and tap on a phone',
     locked: 'Locked', levelAria: (n, name) => 'Level ' + n + ', ' + name, lockedAria: n => 'Level ' + n + ', locked',
     winAll: 'Whole city painted!', win: 'Streets claimed!', tie: 'Dead heat', lose: 'Out-inked',
@@ -507,6 +550,13 @@ const I18N = {
     introTip: '撿道具：<strong>墨水瓶</strong>、<strong>炸彈</strong>、<strong>冰凍</strong>、<strong>加速</strong>。用<strong>衝刺</strong>撞暈小噴噴，再回頭吃掉牠！',
     play: '開始', playLevel: n => '開始第 ' + n + ' 關', tryAgain: '再試一次',
     startTut: '開始新手教學', skipTut: '跳過，直接玩第 1 關', replayTut: '重看新手教學',
+    modesAria: '遊戲模式', modeAdv: '冒險模式', modeAdvSub: '20 關・道具・角色', modeClassic: '經典模式', modeClassicSub: '最初的玩法・無限關卡',
+    classicTitle: '最初的噴墨大胃王',
+    classicText: '在夜晚的迷宮裡滾來滾去，把街道塗成<strong class="you">橘色</strong>，小噴噴會塗成<strong class="them">青綠色</strong>。60 秒內佔領最多街道就贏了！',
+    classicTip: '只有白色的<strong>墨水滴</strong>：吃到後 6 秒內可以吃掉小噴噴。沒有衝刺、沒有其他道具，關卡沒有盡頭。',
+    classicGo: '開始經典模式', classicNext: n => '第 ' + n + ' 關：新的迷宮，更快的小噴噴。',
+    classicLose: '小提示：在自己的橘色上滾得比較快，經過青綠色會變慢。',
+    classicFoot: n => '最遠到達：第 ' + n + ' 關 · 方向鍵、WASD 或滑動',
     footer: '方向鍵或 WASD 移動 · 空白鍵衝刺 · 手機上滑動和點擊',
     locked: '未解鎖', levelAria: (n, name) => '第 ' + n + ' 關，' + name, lockedAria: n => '第 ' + n + ' 關，未解鎖',
     winAll: '整座城市都塗滿了！', win: '街道到手！', tie: '平手！', lose: '被塗過去了…',
@@ -569,6 +619,13 @@ const I18N = {
     introTip: '捡道具：<strong>墨水瓶</strong>、<strong>炸弹</strong>、<strong>冰冻</strong>、<strong>加速</strong>。用<strong>冲刺</strong>撞晕小喷喷，再回头吃掉它！',
     play: '开始', playLevel: n => '开始第 ' + n + ' 关', tryAgain: '再试一次',
     startTut: '开始新手教学', skipTut: '跳过，直接玩第 1 关', replayTut: '重看新手教学',
+    modesAria: '游戏模式', modeAdv: '冒险模式', modeAdvSub: '20 关・道具・角色', modeClassic: '经典模式', modeClassicSub: '最初的玩法・无限关卡',
+    classicTitle: '最初的喷墨大胃王',
+    classicText: '在夜晚的迷宫里滚来滚去，把街道涂成<strong class="you">橙色</strong>，小喷喷会涂成<strong class="them">青绿色</strong>。60 秒内占领最多街道就赢了！',
+    classicTip: '只有白色的<strong>墨水滴</strong>：吃到后 6 秒内可以吃掉小喷喷。没有冲刺、没有其他道具，关卡没有尽头。',
+    classicGo: '开始经典模式', classicNext: n => '第 ' + n + ' 关：新的迷宫，更快的小喷喷。',
+    classicLose: '小提示：在自己的橙色上滚得比较快，经过青绿色会变慢。',
+    classicFoot: n => '最远到达：第 ' + n + ' 关 · 方向键、WASD 或滑动',
     footer: '方向键或 WASD 移动 · 空格键冲刺 · 手机上滑动和点击',
     locked: '未解锁', levelAria: (n, name) => '第 ' + n + ' 关，' + name, lockedAria: n => '第 ' + n + ' 关，未解锁',
     winAll: '整座城市都涂满了！', win: '街道到手！', tie: '平手！', lose: '被涂过去了…',
@@ -874,8 +931,8 @@ function makeWeather() {
 
 function setup(lv) {
   level = lv;
-  L = lv === 0 ? TUT_LV : LEVELS[lv - 1]; TH = THEMES[L.theme];
-  pickGrid();
+  L = lv === 0 ? TUT_LV : mode === 'classic' ? classicLevel(lv) : LEVELS[lv - 1]; TH = THEMES[L.theme];
+  if (L.classic) { W = 19; H = 21; } else pickGrid();
   genMaze();
   seed = rnd(1e9);
   paint = Array.from({ length: H }, () => Array(W).fill(0));
@@ -883,11 +940,11 @@ function setup(lv) {
   counts = [0, 0, 0];
   const mid = (W - 1) / 2;
   let hm = (H - 1) / 2; if (hm % 2 === 0) hm--;
-  player = mk(mid, H - 2, 1, 'you', 6.4 * (hero.p.speed || 1));
+  player = mk(mid, H - 2, 1, 'you', L.classic ? 6.4 : 6.4 * (hero.p.speed || 1));
   const homes = [[1, 1], [W - 2, 1], [mid, 1], [mid, hm]];
   rivals = [];
   for (let i = 0; i < L.n; i++) {
-    const hunter = (i === 1 && L.h >= 1) || (i === 2 && L.h >= 2);
+    const hunter = L.classic ? lv > 1 && i % 2 === 1 : (i === 1 && L.h >= 1) || (i === 2 && L.h >= 2);
     const r = mk(homes[i][0], homes[i][1], 2, hunter ? 'hunter' : 'painter', L.sp);
     r.wander = L.wd;
     rivals.push(r);
@@ -897,7 +954,7 @@ function setup(lv) {
   tanks = []; parts = []; floats = [];
   timeLeft = ROUND; frenzy = 0; tankTimer = 3; shake = 0; flash = 0; boltT = 5;
   freeze = 0; boost = 0; dashT = 0; dashCD = 0; combo = 0; comboT = 0; rush = false;
-  banner = lv === 0 ? { s1: t('tutorial'), s2: t('tutBanner'), life: 2.2 } : { s1: t('level', lv), s2: lvName(lv - 1).toUpperCase(), life: 2.2 };
+  banner = L.classic ? null : lv === 0 ? { s1: t('tutorial'), s2: t('tutBanner'), life: 2.2 } : { s1: t('level', lv), s2: lvName(lv - 1).toUpperCase(), life: 2.2 };
   makeWeather();
   resize();
   paintTile(player.cx, player.cy, 1);
@@ -1171,7 +1228,7 @@ function choose(e) {
         const dd = Math.abs(player.cx - e.cx - d[0]) + Math.abs(player.cy - e.cy - d[1]) + Math.random() * 0.5;
         if (dd > bestD) { bestD = dd; pick = d; }
       }
-    } else if (e.kind === 'hunter' && alive && far < 8 && Math.random() < 0.75) {
+    } else if (e.kind === 'hunter' && alive && far < (L.classic ? 9 : 8) && Math.random() < (L.classic ? 0.85 : 0.75)) {
       pick = bfsStep(e, (x, y) => x === player.cx && y === player.cy);
     } else if (Math.random() >= e.wander) {
       pick = bfsStep(e, (x, y) => paint[y][x] !== 2);
@@ -1204,8 +1261,8 @@ function arrive(e) {
 function pickUp(tk) {
   const say = s => floats.push({ x: tk.x + 0.5, y: tk.y, s, life: 1.1 });
   if (tk.k === 'ink') {
-    burst(tk.x, tk.y, 1, 3 + splashBonus());
-    frenzy = 6 * pw();
+    burst(tk.x, tk.y, 1, L.classic ? 3 : 3 + splashBonus());
+    frenzy = L.classic ? 6 : 6 * pw();
     say(t('megaInk'));
     beep(520, 0.12); setTimeout(() => beep(780, 0.2), 90);
   } else if (tk.k === 'bomb') {
@@ -1251,7 +1308,7 @@ function steer(x, y) {
 }
 
 function dash() {
-  if (state !== 'play' || player.dead || dashCD > 0 || (!player.dx && !player.dy && !player.wx && !player.wy)) return;
+  if (state !== 'play' || L.classic || player.dead || dashCD > 0 || (!player.dx && !player.dy && !player.wx && !player.wy)) return;
   dashT = 0.3; dashCD = dashMax();
   if (tut) tut.dashed = true;
   beep(260, 0.18, 'sawtooth', 0.04); setTimeout(() => beep(520, 0.12, 'triangle', 0.05), 50);
@@ -1260,7 +1317,7 @@ function dash() {
 function splat(e, byTeam) {
   const x = Math.round(px(e)), y = Math.round(py(e));
   if (e !== player) { combo = comboT > 0 ? combo + 1 : 1; comboT = 2.5; }
-  burst(x, y, byTeam, e === player ? 2.6 : 2.2 + splashBonus() + 0.5 * Math.min(3, combo - 1));
+  burst(x, y, byTeam, e === player ? 2.6 : L.classic ? 2.2 : 2.2 + splashBonus() + 0.5 * Math.min(3, combo - 1));
   e.dead = e === player ? 1.6 : 3;
   e.stun = 0;
   e.cx = e.home[0]; e.cy = e.home[1]; e.t = 0; e.dx = 0; e.dy = 0;
@@ -1271,7 +1328,7 @@ function splat(e, byTeam) {
   } else {
     const words = t('chomps');
     if (tut) { if (frenzy > 0) tut.chompF = true; else tut.chompS = true; }
-    floats.push({ x: x + 0.5, y, s: words[Math.min(3, combo - 1)], life: 1 + 0.2 * combo });
+    floats.push({ x: x + 0.5, y, s: words[L.classic ? 0 : Math.min(3, combo - 1)], life: L.classic ? 1 : 1 + 0.2 * combo });
     const up = Math.pow(1.25, combo - 1);
     beep(300 * up, 0.08); setTimeout(() => beep(600 * up, 0.15), 70);
   }
@@ -1289,7 +1346,7 @@ function update(dt) {
     parts.push({ x: px(player) + 0.5, y: py(player) + 0.5, vx: 0, vy: 0, life: 0.25, c: COL.youL, r: 0.3 });
   }
   if (boost > 0 && Math.random() < 0.5) parts.push({ x: px(player) + 0.5 - player.fx * 0.4, y: py(player) + 0.5 - player.fy * 0.4, vx: -player.fx * 3, vy: -player.fy * 3, life: 0.3, c: '#ffe14d', r: 0.07 });
-  if (!tut && !rush && timeLeft <= 10) {
+  if (!tut && !L.classic && !rush && timeLeft <= 10) {
     rush = true;
     banner = { s1: t('rush1'), s2: t('rush2'), life: 2 };
     beep(660, 0.12); setTimeout(() => beep(660, 0.12), 160); setTimeout(() => beep(990, 0.25), 320);
@@ -1324,7 +1381,7 @@ function update(dt) {
       const x = 1 + rnd(W - 2), y = 1 + rnd(H - 2);
       if (open(x, y) && Math.abs(x - player.cx) + Math.abs(y - player.cy) > 5 && !tanks.some(t => t.x === x && t.y === y)) {
         let roll = Math.random() * ITEMS.reduce((a, it) => a + it.w, 0), k = 'ink';
-        for (const it of ITEMS) { roll -= it.w; if (roll < 0) { k = it.k; break; } }
+        if (!L.classic) for (const it of ITEMS) { roll -= it.w; if (roll < 0) { k = it.k; break; } }
         tanks.push({ x, y, k }); break;
       }
     }
@@ -1530,7 +1587,7 @@ function creature(g, x, y, r, o) {
 /* ---------- character picker ---------- */
 function applyHero(c) {
   hero = c;
-  const [ink, lite, deep, text] = c.ink, st = document.documentElement.style;
+  const [ink, lite, deep, text] = (mode === 'classic' ? CHARS[0] : c).ink, st = document.documentElement.style;
   st.setProperty('--you', ink); st.setProperty('--you-lite', lite); st.setProperty('--you-deep', deep); st.setProperty('--you-text', text);
   COL.you = ink; COL.youL = lite; COL.youD = deep;
   try { localStorage.setItem('inkchomp.char', c.id); } catch (e) {}
@@ -1662,7 +1719,121 @@ function drawSparks() {
   }
 }
 
+/* ---------- classic look: the first version's flat night maze and round ink blobs ---------- */
+function classicBlob(e, body, lite, isPlayer) {
+  const C = CLASSIC, x = (px(e) + 0.5) * T, y = (py(e) + 0.5) * T;
+  const big = isPlayer && frenzy > 0;
+  const r = T * (big ? 0.56 : 0.45);
+  const fx_ = e.fx, fy_ = e.fy, sx = -fy_, sy = fx_;
+  const wob = Math.sin(clockNow * 14 + e.home[0]);
+  ctx.save();
+  if (e.inv > 0 && Math.floor(clockNow * 12) % 2) ctx.globalAlpha = 0.45;
+  ctx.lineWidth = Math.max(1.5, T * 0.09);
+  ctx.strokeStyle = C.night;
+  ctx.fillStyle = lite;
+  if (big) { ctx.shadowColor = C.chalk; ctx.shadowBlur = T * 0.7; }
+  for (let i = -1; i <= 1; i++) {
+    const back = 0.85 + (i === 0 ? 0.22 : 0) + wob * 0.06 * (i || 1);
+    ctx.beginPath();
+    ctx.arc(x - fx_ * r * back + sx * r * 0.55 * i, y - fy_ * r * back + sy * r * 0.55 * i, r * 0.3, 0, 6.283);
+    ctx.fill(); ctx.stroke();
+  }
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill(); ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = body;
+  ctx.beginPath();
+  ctx.arc(x, y, r * 0.86, Math.atan2(fy_, fx_) + 1.9, Math.atan2(fy_, fx_) - 1.9);
+  ctx.fill();
+  const scared = !isPlayer && frenzy > 0;
+  for (const sd of [-1, 1]) {
+    const ex = x + sx * r * 0.42 * sd + fx_ * r * 0.08, ey = y + sy * r * 0.42 * sd + fy_ * r * 0.08;
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(ex, ey, r * 0.27, 0, 6.283); ctx.fill();
+    ctx.fillStyle = C.night;
+    ctx.beginPath(); ctx.arc(ex + fx_ * r * 0.1, ey + fy_ * r * 0.1, r * (scared ? 0.08 : 0.14), 0, 6.283); ctx.fill();
+    if (!isPlayer && !scared) {
+      ctx.beginPath();
+      ctx.moveTo(ex - sx * r * 0.3 * sd - fx_ * r * 0.1, ey - sy * r * 0.3 * sd - fy_ * r * 0.1);
+      ctx.lineTo(ex + sx * r * 0.3 * sd - fx_ * r * 0.34, ey + sy * r * 0.3 * sd - fy_ * r * 0.34);
+      ctx.stroke();
+    }
+  }
+  const ang = Math.atan2(fy_, fx_);
+  const gape = isPlayer ? 0.12 + 0.3 * Math.abs(Math.sin(clockNow * (big ? 16 : 10))) : (scared ? 0.22 : 0.08);
+  ctx.fillStyle = C.night;
+  ctx.beginPath();
+  ctx.ellipse(x + fx_ * r * 0.6, y + fy_ * r * 0.6, r * gape, r * (isPlayer ? 0.4 : 0.22), ang, 0, 6.283);
+  ctx.fill();
+  if (isPlayer && gape > 0.2) {
+    ctx.fillStyle = '#fff';
+    for (const sd of [-1, 1]) {
+      ctx.beginPath();
+      ctx.arc(x + fx_ * r * 0.48 + sx * r * 0.2 * sd, y + fy_ * r * 0.48 + sy * r * 0.2 * sd, r * 0.09, 0, 6.283);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+function drawClassic() {
+  const C = CLASSIC;
+  ctx.fillStyle = C.night;
+  ctx.fillRect(0, 0, W * T, H * T);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (grid[y][x]) continue;
+    const p = paint[y][x];
+    ctx.fillStyle = p === 1 ? C.you : p === 2 ? C.them : C.floor;
+    ctx.fillRect(x * T, y * T, T + 0.5, T + 0.5);
+    if (p) {
+      const h = ((x * 73856093) ^ (y * 19349663)) >>> 0;
+      ctx.fillStyle = 'rgba(255,255,255,0.2)';
+      ctx.beginPath();
+      ctx.arc((x + 0.2 + (h % 60) / 100) * T, (y + 0.2 + ((h >> 6) % 60) / 100) * T, T * (0.06 + ((h >> 12) % 8) / 100), 0, 6.283);
+      ctx.fill();
+      const age = clockNow - paintT[y][x];
+      if (age < 0.25) {
+        ctx.fillStyle = 'rgba(255,255,255,' + (0.55 * (1 - age / 0.25)) + ')';
+        ctx.fillRect(x * T, y * T, T, T);
+      }
+    } else {
+      ctx.fillStyle = 'rgba(255,255,255,0.07)';
+      ctx.beginPath(); ctx.arc((x + 0.5) * T, (y + 0.5) * T, T * 0.07, 0, 6.283); ctx.fill();
+    }
+  }
+  for (const tk of tanks) {
+    const x = (tk.x + 0.5) * T, y = (tk.y + 0.5) * T, pulse = 1 + 0.15 * Math.sin(clockNow * 7);
+    ctx.save();
+    ctx.shadowColor = '#fff'; ctx.shadowBlur = T * 0.8;
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = C.night; ctx.lineWidth = Math.max(1.5, T * 0.08);
+    ctx.beginPath();
+    ctx.moveTo(x, y - T * 0.42 * pulse);
+    ctx.quadraticCurveTo(x + T * 0.42 * pulse, y + T * 0.05, x, y + T * 0.36 * pulse);
+    ctx.quadraticCurveTo(x - T * 0.42 * pulse, y + T * 0.05, x, y - T * 0.42 * pulse);
+    ctx.fill(); ctx.shadowBlur = 0; ctx.stroke();
+    ctx.fillStyle = C.you;
+    ctx.beginPath(); ctx.arc(x, y + T * 0.08, T * 0.12, 0, 6.283); ctx.fill();
+    ctx.restore();
+  }
+  for (const r of rivals) if (!r.dead) classicBlob(r, frenzy > 0 ? '#8d86b8' : C.them, frenzy > 0 ? '#dcd8f5' : C.themL, false);
+  if (!player.dead) classicBlob(player, C.you, C.youL, true);
+  for (const p of parts) {
+    ctx.globalAlpha = Math.min(1, p.life * 2.5);
+    ctx.fillStyle = p.c;
+    ctx.beginPath(); ctx.arc(p.x * T, p.y * T, p.r * T, 0, 6.283); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.textAlign = 'center';
+  ctx.font = cf(T * 0.8);
+  for (const f of floats) {
+    ctx.globalAlpha = Math.min(1, f.life * 2);
+    const fxp = Math.min(Math.max(f.x * T, T * 3.2), (W - 3.2) * T);
+    ctx.lineWidth = T * 0.2; ctx.strokeStyle = C.night; ctx.strokeText(f.s, fxp, f.y * T);
+    ctx.fillStyle = '#fff'; ctx.fillText(f.s, fxp, f.y * T);
+  }
+  ctx.globalAlpha = 1;
+}
+
 function draw() {
+  if (L.classic) { drawClassic(); return; }
   const w = W * T, h = H * T;
   ctx.fillStyle = TH.asp[1];
   ctx.fillRect(0, 0, w, h);
@@ -1815,8 +1986,22 @@ function finish() {
   const a = Math.round(100 * counts[1] / openCount), b = Math.round(100 * counts[2] / openCount);
   const won = counts[1] > counts[2];
   hud(true);
-  const lastLevel = level === LEVELS.length;
   stopMusic();
+  if (L.classic) {
+    if (won) {
+      cBest = Math.max(cBest, level + 1);
+      try { localStorage.setItem('inkchomp.classic', cBest); } catch (e) {}
+      beep(520, 0.15); setTimeout(() => beep(660, 0.15), 140); setTimeout(() => beep(880, 0.3), 280);
+    } else beep(200, 0.5, 'sawtooth', 0.06);
+    result = { won, lastLevel: false, a, b, got: 0, tie: counts[1] === counts[2] };
+    $('go').dataset.next = won ? level + 1 : level;
+    cardMode = 'result';
+    renderCard();
+    $('card').hidden = false;
+    $('go').focus();
+    return;
+  }
+  const lastLevel = level === LEVELS.length;
   const ratio = counts[1] / Math.max(1, counts[2]);
   const got = !won ? 0 : ratio >= 2 ? 3 : ratio >= 1.4 ? 2 : 1;
   if (got > (stars[level - 1] || 0)) {
@@ -1865,8 +2050,23 @@ let tutDone = false;
 try { tutDone = localStorage.getItem('inkchomp.tut') === '1'; } catch (e) {}
 if (best > 1) tutDone = true;
 function renderCard() {
-  const ct = charText(hero), next = +$('go').dataset.next || 1;
+  const ct = charText(hero), next = +$('go').dataset.next || 1, cl = mode === 'classic';
   let title, text, tip = '', go;
+  document.querySelectorAll('#modes button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.mode === mode)));
+  for (const id of ['chars', 'perk', 'levels', 'tutBtn']) $(id).hidden = cl;
+  if (cl) {
+    const r = cardMode === 'result' && result;
+    title = !r ? t('classicTitle') : r.won ? t('win') : r.tie ? t('tie') : t('lose');
+    text = !r ? t('classicText') : '<strong class="you">' + t('you', r.a) + '</strong> · <strong class="them">' + t('rivals', r.b) + '</strong>';
+    tip = !r ? t('classicTip') : r.won ? t('classicNext', level + 1) : t('classicLose');
+    go = !r ? (next > 1 ? t('playLevel', next) : t('classicGo')) : r.won ? t('level', level + 1) : t('tryAgain');
+    $('cardTitle').textContent = title;
+    $('cardText').innerHTML = text;
+    $('cardTip').innerHTML = tip; $('cardTip').hidden = !tip;
+    $('go').textContent = go;
+    $('cardFoot').textContent = t('classicFoot', cBest);
+    return;
+  }
   if (cardMode === 'tut') {
     title = t('tutDoneTitle'); text = t('tutDoneText'); go = t('playLevel', 1);
   } else if (cardMode === 'result' && result) {
@@ -1900,7 +2100,29 @@ function start() {
   $('card').hidden = true;
   state = 'play';
   beep(440, 0.1);
-  startMusic();
+  if (!L.classic) startMusic();
+}
+
+/* Switching modes redraws the scene behind the card. */
+function setMode(m) {
+  if (m === mode && cardMode === 'intro') return;
+  mode = m === 'classic' ? 'classic' : 'adv';
+  try { localStorage.setItem('inkchomp.mode', mode); } catch (e) {}
+  document.body.classList.toggle('classic', mode === 'classic');
+  cardMode = 'intro'; result = null;
+  $('go').dataset.next = mode === 'classic' ? 1 : Math.min(best, LEVELS.length);
+  backdrop();
+  applyHero(hero);
+  beep(660, 0.08, 'triangle', 0.05);
+}
+/* A half-played block to sit behind the card. */
+function backdrop() {
+  setup(+$('go').dataset.next || 1);
+  banner = null;
+  for (let i = 0; i < 200; i++) { for (const r of rivals) advance(r, 0.1); }
+  const ghost = mk(player.cx, player.cy, 1, 'painter', 6);
+  for (let i = 0; i < 90; i++) { const d = bfsStep(ghost, (x, y) => paint[y][x] !== 1); if (!d) break; ghost.cx += d[0]; ghost.cy += d[1]; paintTile(ghost.cx, ghost.cy, 1); }
+  hud(true);
 }
 
 /* ---------- tutorial: five short lessons on a quiet block ---------- */
@@ -2006,6 +2228,9 @@ function applyLang(l) {
   $('chars').setAttribute('aria-label', t('charsAria'));
   $('levels').setAttribute('aria-label', t('levelsAria'));
   $('langs').setAttribute('aria-label', t('langAria'));
+  $('modes').setAttribute('aria-label', t('modesAria'));
+  $('mAdv').textContent = t('modeAdv'); $('mAdvSub').textContent = t('modeAdvSub');
+  $('mCl').textContent = t('modeClassic'); $('mClSub').textContent = t('modeClassicSub');
   document.querySelectorAll('#langs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
   renderChars();
   applyHero(hero);
@@ -2055,7 +2280,8 @@ addEventListener('touchend', () => {
   touching = false;
 });
 $('dash').addEventListener('click', dash);
-$('go').addEventListener('click', () => { if (cardMode === 'intro' && !tutDone) startTutorial(); else start(); });
+$('go').addEventListener('click', () => { if (mode === 'adv' && cardMode === 'intro' && !tutDone) startTutorial(); else start(); });
+document.querySelectorAll('#modes button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
 $('tutBtn').addEventListener('click', () => {
   if (tutDone) { startTutorial(); return; }
   tutDone = true;
@@ -2074,12 +2300,9 @@ addEventListener('resize', resize);
 
 /* Boot: show a half-painted block behind the title card. */
 const startAt = Math.min(best, LEVELS.length);
-$('go').dataset.next = startAt;
-setup(startAt);
-banner = null;
-for (let i = 0; i < 200; i++) { for (const r of rivals) advance(r, 0.1); }
-{ const ghost = mk(player.cx, player.cy, 1, 'painter', 6);
-  for (let i = 0; i < 90; i++) { const d = bfsStep(ghost, (x, y) => paint[y][x] !== 1); if (!d) break; ghost.cx += d[0]; ghost.cy += d[1]; paintTile(ghost.cx, ghost.cy, 1); } }
+$('go').dataset.next = mode === 'classic' ? 1 : startAt;
+document.body.classList.toggle('classic', mode === 'classic');
+backdrop();
 applyLang(lang);
 requestAnimationFrame(frame);
 })();
