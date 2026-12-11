@@ -1,0 +1,21 @@
+{
+  "description": "噴墨大胃王 Ink Chomp",
+  "compileType": "game",
+  "appid": "touristappid",
+  "projectname": "ink-chomp",
+  "setting": {
+    "es6": true,
+    "enhance": true,
+    "postcss": false,
+    "minified": true,
+    "urlCheck": true
+  },
+  "packOptions": {
+    "ignore": [
+      { "type": "folder", "value": "src" },
+      { "type": "file", "value": "build.py" },
+      { "type": "file", "value": "README.md" }
+    ]
+  },
+  "condition": {}
+}
