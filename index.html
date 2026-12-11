@@ -435,14 +435,15 @@ body.classic #dash { visibility: hidden; }
 (() => {
 let W = 19, H = 21;
 const ROUND = 60;
-/* n: Squirts, h: how many of them hunt you, sp: their speed (you roll at 6.4), wd: how often they wander, tank: seconds between ink tanks */
+/* n: Squirts, h: how many of them hunt you, sp: their speed (you roll at 6.4), wd: how often they wander, tank: seconds between power-ups,
+   ink: how likely a power-up is an ink bottle (others are 2 each, default 4), max: power-ups on the street at once (default 2) */
 const LEVELS = [
-  { theme: 'night',    n: 2, h: 0, sp: 3.2, wd: 0.44, tank: 6.5 },
-  { theme: 'dusk',     n: 2, h: 1, sp: 3.3, wd: 0.40, tank: 6.5 },
-  { theme: 'harbor',   n: 3, h: 1, sp: 3.3, wd: 0.40, tank: 6 },
-  { theme: 'rain',     n: 3, h: 1, sp: 3.4, wd: 0.38, tank: 6 },
-  { theme: 'old',      n: 3, h: 1, sp: 3.5, wd: 0.36, tank: 5 },
-  { theme: 'sewer',    n: 3, h: 1, sp: 3.6, wd: 0.34, tank: 5.5, warps: true },
+  { theme: 'night',    n: 2, h: 0, sp: 3.2, wd: 0.44, tank: 3.5, ink: 8, max: 3 },
+  { theme: 'dusk',     n: 2, h: 1, sp: 3.3, wd: 0.40, tank: 3.5, ink: 8, max: 3 },
+  { theme: 'harbor',   n: 3, h: 1, sp: 3.3, wd: 0.40, tank: 4,   ink: 7, max: 3 },
+  { theme: 'rain',     n: 3, h: 1, sp: 3.4, wd: 0.38, tank: 4,   ink: 6, max: 3 },
+  { theme: 'old',      n: 3, h: 1, sp: 3.5, wd: 0.36, tank: 4,   ink: 6, max: 3 },
+  { theme: 'sewer',    n: 3, h: 1, sp: 3.6, wd: 0.34, tank: 4.5, ink: 5, max: 3, warps: true },
   { theme: 'neon',     n: 3, h: 2, sp: 3.6, wd: 0.32, tank: 5.5 },
   { theme: 'snow',     n: 3, h: 1, sp: 3.7, wd: 0.30, tank: 5.5 },
   { theme: 'fog',      n: 3, h: 1, sp: 3.4, wd: 0.34, tank: 5 },
@@ -527,7 +528,7 @@ const I18N = {
       ['Snowfall Park', 'Fresh snow. Every splat shows.'],
       ['Foggy Hills', 'Fog hides the Squirts until they are close.'],
       ['Downtown', 'Four Squirts. Grab every power-up you can.'],
-      ['Storm Port', 'Lightning, rain and warp manholes.'],
+      ['Storm Port', 'Heavy rain and warp manholes.'],
       ['Cherry Lane', 'A sunset breather. Go for 3 stars.'],
       ['Lighthouse Pier', 'Warps by the sea. Use them to escape.'],
       ['Candy Market', 'Two hunters on the cobblestones. Dash often.'],
@@ -596,7 +597,7 @@ const I18N = {
       ['雪花公園', '新雪上的每一塊墨水都特別顯眼。'],
       ['霧之丘', '大霧會把小噴噴藏起來，靠近才看得到。'],
       ['市中心', '四隻小噴噴！能撿的道具全部撿起來。'],
-      ['暴風港', '閃電、大雨，還有傳送人孔蓋。'],
+      ['暴風港', '狂風大雨，還有傳送人孔蓋。'],
       ['櫻桃巷', '夕陽下喘口氣，挑戰 3 顆星吧。'],
       ['燈塔碼頭', '海邊的傳送門，用來逃跑超好用。'],
       ['糖果市集', '石板路上有兩隻追蹤者，多多衝刺。'],
@@ -665,7 +666,7 @@ const I18N = {
       ['雪花公园', '新雪上的每一块墨水都特别显眼。'],
       ['雾之丘', '大雾会把小喷喷藏起来，靠近才看得到。'],
       ['市中心', '四只小喷喷！能捡的道具全部捡起来。'],
-      ['暴风港', '闪电、大雨，还有传送井盖。'],
+      ['暴风港', '狂风大雨，还有传送井盖。'],
       ['樱桃巷', '夕阳下喘口气，挑战 3 颗星吧。'],
       ['灯塔码头', '海边的传送门，用来逃跑超好用。'],
       ['糖果市集', '石板路上有两只追踪者，多多冲刺。'],
@@ -715,7 +716,7 @@ const THEMES = {
   downtown: { asp: ['#f1f2ff', '#e4e7fb'], roofs: [['#b9c6ff', '#8597ee'], ['#ffc4dc', '#ef90b6'], ['#bfe8ff', '#84c4ec'], ['#e6d2ff', '#b997f0']],
               lamp: '200,200,255', win: ['#fff4b8', '#ffffff'], vig: 0.28 },
   storm:    { asp: ['#ebe8f7', '#dcd8ee'], roofs: [['#c3bce8', '#9488c8'], ['#b2c7ec', '#7e98cc'], ['#d9c2ea', '#ad8fcc'], ['#c6d2e6', '#93a3c4']],
-              lamp: '200,210,255', win: ['#fff4b8'], vig: 0.34, puddles: 0.4, weather: 'rain', storm: true },
+              lamp: '200,210,255', win: ['#fff4b8'], vig: 0.34, puddles: 0.4, weather: 'rain' },
   tower:    Object.assign({}, NEON, { tint: 'rgba(255,120,200,0.05)' })
 };
 const SPRINKLES = ['#ff9ec7', '#ffd95e', '#b89cff', '#8cc8ff', '#ffffff'];
@@ -731,7 +732,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let T = 20, dpr = 1, grid, paint, paintT, openCount, counts, seed = 1;
 let bgC, inkC, inkG, inkDC, inkDG, topC, lightC, vigC;
 let player, rivals, tanks, parts, floats;
-let L = LEVELS[0], TH = THEMES.night, warps = [], weather = [], clouds = [], sparks = [], flash = 0, boltT = 6, banner = null;
+let L = LEVELS[0], TH = THEMES.night, warps = [], weather = [], clouds = [], sparks = [], flash = 0, banner = null;
 let level = 1, best = 1, timeLeft = ROUND, frenzy = 0, tankTimer = 0, state = 'menu', clockNow = 0, shake = 0;
 let muted = false, ac = null;
 let freeze = 0, boost = 0, dashT = 0, dashCD = 0, combo = 0, comboT = 0, rush = false;
@@ -952,7 +953,7 @@ function setup(lv) {
   warps = [];
   if (L.warps) placeWarps();
   tanks = []; parts = []; floats = [];
-  timeLeft = ROUND; frenzy = 0; tankTimer = 3; shake = 0; flash = 0; boltT = 5;
+  timeLeft = ROUND; frenzy = 0; tankTimer = L.ink ? 1.5 : 3; shake = 0; flash = 0;
   freeze = 0; boost = 0; dashT = 0; dashCD = 0; combo = 0; comboT = 0; rush = false;
   banner = L.classic ? null : lv === 0 ? { s1: t('tutorial'), s2: t('tutBanner'), life: 2.2 } : { s1: t('level', lv), s2: lvName(lv - 1).toUpperCase(), life: 2.2 };
   makeWeather();
@@ -1376,12 +1377,13 @@ function update(dt) {
     }
   }
   if (!tut) tankTimer -= dt;
-  if (tankTimer <= 0 && tanks.length < 2) {
+  if (tankTimer <= 0 && tanks.length < (L.max || 2)) {
     for (let tries = 0; tries < 40; tries++) {
       const x = 1 + rnd(W - 2), y = 1 + rnd(H - 2);
       if (open(x, y) && Math.abs(x - player.cx) + Math.abs(y - player.cy) > 5 && !tanks.some(t => t.x === x && t.y === y)) {
-        let roll = Math.random() * ITEMS.reduce((a, it) => a + it.w, 0), k = 'ink';
-        if (!L.classic) for (const it of ITEMS) { roll -= it.w; if (roll < 0) { k = it.k; break; } }
+        const wOf = it => it.k === 'ink' ? (L.ink || it.w) : it.w;
+        let roll = Math.random() * ITEMS.reduce((a, it) => a + wOf(it), 0), k = 'ink';
+        if (!L.classic) for (const it of ITEMS) { roll -= wOf(it); if (roll < 0) { k = it.k; break; } }
         tanks.push({ x, y, k }); break;
       }
     }
@@ -1402,10 +1404,6 @@ function fx(dt) {
   }
   if (!calm) for (const c of clouds) { c.x += dt * c.v; if (c.x - c.s * 1.6 > W) c.x = -c.s * 1.6; }
   if (flash > 0) flash = Math.max(0, flash - dt * 2.5);
-  if (TH.storm && !calm) {
-    boltT -= dt;
-    if (boltT <= 0) { flash = 0.6; boltT = 4 + Math.random() * 6; setTimeout(() => beep(70, 0.7, 'sawtooth', 0.04), 200); }
-  }
   for (let i = parts.length - 1; i >= 0; i--) {
     const p = parts[i];
     p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.9; p.vy *= 0.9; p.life -= dt;
