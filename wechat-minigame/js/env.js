@@ -45,9 +45,10 @@ function onTouch(handler) {
 const raf = cb => requestAnimationFrame(() => cb(Date.now()));
 
 /* Let players share the game to a chat or to Moments from the ··· menu. */
+const SHARE_TITLE = '噴墨大胃王：塗滿街道，吃掉對手！';
 try {
   wx.showShareMenu({ withShareTicket: false, menus: ['shareAppMessage', 'shareTimeline'] });
-  const share = () => ({ title: '噴墨大胃王：塗滿街道，吃掉對手！' });
+  const share = () => ({ title: SHARE_TITLE });
   wx.onShareAppMessage(share);
   if (wx.onShareTimeline) wx.onShareTimeline(share);
 } catch (e) {}
@@ -61,5 +62,8 @@ module.exports = {
   storage, AudioContext, onTouch, raf,
   language: String(info.language || 'zh_CN').replace('_', '-'),
   onHide: fn => { try { wx.onHide(fn); } catch (e) {} },
+  /* A short buzz: light for a chomp, heavy when you get splatted. */
+  vibrate: ms => { try { if (wx.vibrateShort) wx.vibrateShort({ type: ms > 20 ? 'heavy' : 'light' }); } catch (e) {} },
+  share: () => { try { wx.shareAppMessage({ title: SHARE_TITLE }); } catch (e) {} },
   onShow: fn => { try { wx.onShow(fn); } catch (e) {} }
 };

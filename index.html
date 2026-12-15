@@ -148,19 +148,7 @@ body::before {
   letter-spacing: 0;
 }
 #clock.low { color: var(--you-text); }
-#mute {
-  font: inherit;
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--dim);
-  background: #fff;
-  border: 2px solid var(--line);
-  border-radius: 999px;
-  padding: 4px 10px;
-  cursor: pointer;
-}
-#mute:focus-visible, .go:focus-visible { outline: 3px solid var(--chalk); outline-offset: 2px; }
+.go:focus-visible { outline: 3px solid var(--chalk); outline-offset: 2px; }
 .turf {
   display: flex;
   height: 18px;
@@ -208,8 +196,8 @@ body::before {
   align-items: center;
   justify-content: center;
 }
-canvas {
-  display: block;
+canvas { display: block; }
+#c {
   border-radius: 18px;
   box-shadow: 0 0 0 4px #fff, 0 0 0 7px #e3d5ff, 0 18px 36px rgba(120, 90, 190, 0.3);
 }
@@ -262,8 +250,7 @@ canvas {
 :root:lang(zh-Hant) { --display: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; --body: "Nunito", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; --dw: 900; }
 :root:lang(zh-Hans) { --display: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; --body: "Nunito", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; --dw: 900; }
 .name, .name b, #clock, .go, .levels button, #dash, .card h1 { font-weight: var(--dw, 400); }
-.langs { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-top: -6px; }
-.langs button, .ghost {
+.ghost {
   font: inherit;
   font-size: 12px;
   font-weight: 800;
@@ -274,9 +261,8 @@ canvas {
   padding: 4px 12px;
   cursor: pointer;
 }
-.langs button[aria-pressed="true"] { color: #fff; background: var(--you); border-color: transparent; }
 .ghost { align-self: center; font-size: 13px; margin-top: -6px; }
-.langs button:focus-visible, .ghost:focus-visible, #coachSkip:focus-visible { outline: 3px solid var(--chalk); outline-offset: 2px; }
+.ghost:focus-visible, #coachSkip:focus-visible { outline: 3px solid var(--chalk); outline-offset: 2px; }
 .coach {
   position: absolute;
   top: 8px;
@@ -325,7 +311,7 @@ canvas {
 .modes [data-mode="classic"][aria-selected="true"] b { color: #ff8a1f; }
 .modes [data-mode="classic"][aria-selected="true"] small { color: #a79fd6; }
 .modes button:focus-visible { outline: 3px solid var(--chalk); outline-offset: 2px; }
-body.classic canvas { box-shadow: 0 0 0 4px #3b2f7a, 0 0 0 7px #1c1544, 0 18px 36px rgba(18, 13, 46, 0.45); }
+body.classic #c { box-shadow: 0 0 0 4px #3b2f7a, 0 0 0 7px #1c1544, 0 18px 36px rgba(18, 13, 46, 0.45); }
 body.classic #dash { visibility: hidden; }
 .chars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .chars button {
@@ -343,7 +329,7 @@ body.classic #dash { visibility: hidden; }
   border-radius: 14px;
   cursor: pointer;
 }
-.chars canvas { width: 42px; height: 42px; border-radius: 0; box-shadow: none; }
+.chars canvas { width: 42px; height: 42px; }
 .chars button[aria-checked="true"] { border-color: var(--you); color: var(--you-text); box-shadow: 0 3px 0 var(--you-deep); }
 .chars button:focus-visible { outline: 3px solid var(--chalk); outline-offset: 2px; }
 .perk { font-size: 13px !important; margin-top: -6px !important; }
@@ -368,6 +354,249 @@ body.classic #dash { visibility: hidden; }
 .levels button.done { background: var(--you); color: #fff; border-color: transparent; }
 .levels button:disabled { color: #cdbfe9; background: rgba(255, 255, 255, 0.5); cursor: default; }
 .levels button:focus-visible { outline: 3px solid var(--chalk); outline-offset: 2px; }
+/* ---- home screen extras: coins, settings, pause, feature icons ---- */
+body:not(.playing) .playOnly { display: none !important; }
+body.playing .menuOnly { display: none !important; }
+body:not(.playing) .playOnlyV { visibility: hidden; }
+.pill {
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--chalk);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 12px 2px 3px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--line);
+  transform-origin: 30% 50%;
+}
+.iconBtn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--line);
+}
+.iconBtn.dark { background: var(--night); border-color: var(--night); box-shadow: 0 3px 0 rgba(59,42,92,0.35); }
+.pill:focus-visible, .iconBtn:focus-visible, .icons button:focus-visible, .pclose:focus-visible, .pb:focus-visible, .tile:focus-visible,
+.ptabs button:focus-visible, .ppills button:focus-visible, .ptoggle:focus-visible { outline: 3px solid var(--chalk); outline-offset: 2px; }
+.icons { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; margin: -6px -8px -2px; }
+.icons button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 3px 0 2px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--dim);
+  background: none;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.icons button:hover { background: rgba(227, 213, 255, 0.45); }
+.icons canvas { width: 34px; height: 34px; transition: transform 0.15s; }
+.icons button:active canvas { transform: scale(0.88); }
+.icons button.dot::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: calc(50% - 21px);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ff3b5c;
+  border: 2px solid #fff;
+}
+.modes { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.modes b { font-size: 15px; }
+.modes [data-mode="daily"][aria-selected="true"] { border-color: var(--gold); background: #fff4c7; box-shadow: 0 3px 0 var(--gold-deep); }
+.card .gold { color: var(--gold-deep); }
+
+/* ---- panels: check-in, tasks, lucky spin, shop, trophies, settings, pause ---- */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
+  background: rgba(40, 25, 70, 0.45);
+  animation: fadeIn 0.15s ease-out;
+}
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes popIn { from { transform: scale(0.9); opacity: 0; } }
+.panel {
+  width: min(100%, 400px);
+  max-height: min(100%, 660px);
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 3px solid var(--line);
+  border-radius: 24px;
+  box-shadow: 0 8px 0 #eadfff, 0 22px 44px rgba(60, 30, 110, 0.35);
+  animation: popIn 0.18s ease-out;
+  overflow: hidden;
+}
+.phead { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding: 12px 12px 6px; }
+.phead h2 { grid-column: 2; grid-row: 1; margin: 0; font-family: var(--display); font-weight: var(--dw, 400); font-size: 22px; color: var(--chalk); text-align: center; white-space: nowrap; }
+.pcoins {
+  grid-column: 1; grid-row: 1; justify-self: start;
+  display: inline-flex; align-items: center; gap: 4px;
+  font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums;
+  background: #fff; border: 2px solid var(--line); border-radius: 999px; padding: 1px 10px 1px 2px;
+}
+.pclose {
+  grid-column: 3; grid-row: 1; justify-self: end;
+  width: 34px; height: 34px; padding: 0;
+  border-radius: 50%; border: 2px solid var(--line); background: #fff;
+  font: inherit; font-size: 20px; font-weight: 800; line-height: 1; color: var(--dim); cursor: pointer;
+}
+.pbody { overflow-y: auto; padding: 6px 16px 18px; display: flex; flex-direction: column; gap: 10px; text-align: center; }
+.ptext { margin: 0; font-size: 14px; line-height: 1.45; color: var(--dim); }
+.ptext.small { font-size: 12px; }
+.ptext strong { color: var(--chalk); font-weight: 800; }
+.ptext .you { color: var(--you-text); }
+.plabel { margin: 0 0 -4px; text-align: left; font-size: 13px; font-weight: 800; color: var(--dim); }
+.pb {
+  font: inherit;
+  font-family: var(--display);
+  font-weight: var(--dw, 400);
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 14px;
+  padding: 11px 16px;
+  cursor: pointer;
+  color: #fff;
+  white-space: nowrap;
+}
+.pb.go { background: var(--you); box-shadow: 0 4px 0 var(--you-deep); text-shadow: 0 2px 0 var(--you-deep); }
+.pb.gold { background: var(--gold); box-shadow: 0 4px 0 var(--gold-deep); color: var(--night); }
+.pb.soft { background: #fff; color: var(--dim); border: 2px solid var(--line); box-shadow: 0 3px 0 var(--line); }
+.pb.off, .pb:disabled { background: #efe6ff; color: #a89bc8; box-shadow: none; cursor: default; text-shadow: none; }
+.pb.done { background: #d8f5e4; color: #2f9a5c; box-shadow: none; cursor: default; text-shadow: none; }
+button.pb:not(:disabled):active { transform: translateY(2px); }
+.prow .pb, .tile .pb { font-size: 13px; padding: 5px 10px; border-radius: 10px; }
+.pbig { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px 0; }
+.pbig canvas { animation: hop 1.2s ease-in-out infinite; }
+@keyframes hop { 50% { transform: translateY(-6px) scale(1.04); } }
+.pbig b { font-family: var(--display); font-weight: var(--dw, 400); font-size: 22px; color: var(--chalk); }
+.pwheel { align-self: center; }
+.pgrid { display: grid; gap: 8px; }
+.pgrid.c3 { grid-template-columns: repeat(3, 1fr); }
+.pgrid.c4 { grid-template-columns: repeat(4, 1fr); }
+.pgrid.c4 .tile:nth-child(7) { grid-column: span 2; }
+.tile {
+  position: relative;
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 7px 4px;
+  background: #fff;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  cursor: pointer;
+  color: var(--chalk);
+}
+.tile small { font-size: 11px; font-weight: 800; color: var(--dim); }
+.tile b { font-size: 13px; font-weight: 800; }
+.tile.now { border-color: var(--gold); background: #fff8dc; box-shadow: 0 3px 0 var(--gold-deep); }
+.tile.done { opacity: 0.55; }
+.tile .tick { position: absolute; top: 3px; right: 7px; font-style: normal; font-weight: 900; color: #2f9a5c; }
+.tile:disabled { cursor: default; color: var(--chalk); }
+.prows { display: flex; flex-direction: column; gap: 8px; }
+.prow { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: #fff; border: 2px solid var(--line); border-radius: 14px; text-align: left; }
+.pmid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.pmid b { font-size: 14px; font-weight: 800; color: var(--chalk); }
+.pmid small { font-size: 12px; color: var(--dim); }
+.pbar { position: relative; height: 14px; background: #efe6ff; border-radius: 999px; overflow: hidden; }
+.pbar i { position: absolute; top: 0; bottom: 0; left: 0; background: linear-gradient(90deg, var(--gold), #ffd96a); border-radius: 999px; }
+.pbar span { position: relative; display: block; font-size: 10px; font-weight: 800; line-height: 14px; text-align: center; color: var(--night); }
+.pside { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 66px; }
+.pcoin { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 800; color: var(--gold-deep); }
+.ptabs, .ppills { display: flex; gap: 4px; background: #efe6ff; padding: 4px; border-radius: 999px; }
+.ptabs button, .ppills button {
+  flex: 1; font: inherit; font-weight: 800; font-size: 14px; color: var(--dim);
+  background: none; border: 0; border-radius: 999px; padding: 7px 6px; cursor: pointer; white-space: nowrap;
+}
+.ptabs button[aria-pressed="true"], .ppills button[aria-pressed="true"] { background: #fff; color: var(--chalk); box-shadow: 0 2px 0 var(--line); }
+.ptoggle {
+  display: flex; align-items: center; justify-content: space-between;
+  font: inherit; font-weight: 800; font-size: 15px; color: var(--chalk);
+  background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 9px 14px; cursor: pointer;
+}
+.ptoggle i { position: relative; width: 46px; height: 26px; border-radius: 999px; background: #d9cdf2; transition: background 0.15s; }
+.ptoggle i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.2); transition: left 0.15s; }
+.ptoggle[aria-checked="true"] i { background: #07c160; }
+.ptoggle[aria-checked="true"] i::after { left: 23px; }
+
+/* ---- toasts ---- */
+.toasts { position: fixed; top: 12px; left: 0; right: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+.toast {
+  display: flex; align-items: center; gap: 8px; max-width: calc(100% - 32px); box-sizing: border-box;
+  padding: 6px 16px 6px 8px; background: rgba(59, 42, 92, 0.93); color: #fff; font-size: 14px; font-weight: 800;
+  border-radius: 999px; box-shadow: 0 6px 16px rgba(40, 25, 70, 0.3);
+  animation: toastIn 0.25s ease-out, toastOut 0.3s ease-in 2.3s forwards;
+}
+@keyframes toastIn { from { transform: translateY(-20px); opacity: 0; } }
+@keyframes toastOut { to { transform: translateY(-10px); opacity: 0; } }
+
+/* ---- splash ---- */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background:
+    radial-gradient(circle at 20% 15%, #ffe1f0 0, rgba(255,225,240,0) 45%),
+    radial-gradient(circle at 85% 85%, #d9f0ff 0, rgba(217,240,255,0) 50%),
+    linear-gradient(160deg, #fff0f8 0%, #efe7ff 55%, #e6f5ff 100%);
+  transition: opacity 0.45s;
+}
+.splash.out { opacity: 0; pointer-events: none; }
+.splash canvas { width: 128px; height: 128px; animation: hop 1s ease-in-out infinite; }
+.splash .name { font-size: 40px; }
+.spbar { width: 180px; height: 10px; background: #fff; border-radius: 999px; overflow: hidden; box-shadow: inset 0 0 0 2px var(--line); }
+.spbar i { display: block; height: 100%; width: 0; background: var(--you); border-radius: 999px; animation: load 1.1s ease-out forwards; }
+@keyframes load { to { width: 100%; } }
+.splash small { font-size: 12px; font-weight: 800; color: var(--dim); letter-spacing: 0.08em; }
+.splash p {
+  position: absolute; left: 0; right: 0; bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  margin: 0 auto; padding: 0 20px; max-width: 440px; font-size: 11px; line-height: 1.7; color: var(--dim); text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash canvas, .pbig canvas, .spbar i { animation: none; }
+  .spbar i { width: 100%; }
+}
 </style>
 </head>
 <body>
@@ -390,13 +619,15 @@ body.classic #dash { visibility: hidden; }
   <div class="row">
     <div class="name"><b id="t1">Ink</b> <i id="t2">Chomp</i></div>
     <div class="meta">
-      <button id="mute" type="button">Sound on</button>
-      <span id="lvl">Level 1</span>
-      <span id="clock">60</span>
+      <button class="pill menuOnly" id="coins" type="button"><span id="coinIc"></span><span id="coinN">0</span></button>
+      <button class="iconBtn menuOnly" id="gear" type="button" aria-label="Settings"></button>
+      <button class="iconBtn dark playOnly" id="pause" type="button" aria-label="Pause"></button>
+      <span id="lvl" class="playOnly">Level 1</span>
+      <span id="clock" class="playOnly">60</span>
     </div>
   </div>
-  <div class="turf" aria-hidden="true"><span id="barYou"></span><span id="barThem"></span></div>
-  <div class="row scores">
+  <div class="turf playOnlyV" aria-hidden="true"><span id="barYou"></span><span id="barThem"></span></div>
+  <div class="row scores playOnlyV">
     <span id="pctYou">You 0%</span>
     <button id="dash" type="button" aria-label="Dash">Dash</button>
     <span id="pctThem">Rivals 0%</span>
@@ -410,13 +641,10 @@ body.classic #dash { visibility: hidden; }
     <div class="coachRow"><span class="dots" id="coachDots"></span><span id="coachProg"></span><button id="coachSkip" type="button">Skip</button></div>
   </div>
   <div class="card" id="card">
-    <div class="langs" id="langs" role="group" aria-label="Language">
-      <button type="button" data-lang="en">English</button>
-      <button type="button" data-lang="hant">繁體中文</button>
-      <button type="button" data-lang="hans">简体中文</button>
-    </div>
+    <div class="icons" id="icons"></div>
     <div class="modes" id="modes" role="tablist" aria-label="Game mode">
       <button type="button" role="tab" data-mode="adv"><b id="mAdv">Adventure</b><small id="mAdvSub">20 levels</small></button>
+      <button type="button" role="tab" data-mode="daily"><b id="mDay">Daily</b><small id="mDaySub">New every day</small></button>
       <button type="button" role="tab" data-mode="classic"><b id="mCl">Classic</b><small id="mClSub">The original</small></button>
     </div>
     <h1 id="cardTitle">Paint the alleys. Eat the rivals.</h1>
@@ -429,6 +657,21 @@ body.classic #dash { visibility: hidden; }
     <div class="levels" id="levels" aria-label="Pick a level"></div>
     <p class="small" id="cardFoot">Arrows or WASD to move · Space to dash</p>
   </div>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="ptitle">
+    <div class="phead"><h2 id="ptitle"></h2><span class="pcoins" id="pcoins" hidden></span><button class="pclose" id="pclose" type="button" aria-label="Close">×</button></div>
+    <div class="pbody" id="pbody"></div>
+  </div>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="splash" id="splash" aria-hidden="true">
+  <canvas id="splashHero" width="256" height="256"></canvas>
+  <div class="name"><b id="sp1">Ink</b> <i id="sp2">Chomp</i></div>
+  <div class="spbar"><i></i></div>
+  <small id="spLoad">Loading</small>
+  <p id="spHealth"></p>
 </div>
 
 <script>
@@ -461,7 +704,7 @@ const LEVELS = [
 ];
 /* Game modes: 'adv' is the 20-level adventure, 'classic' is the very first version of the game. */
 let mode = 'adv', cBest = 1;
-try { if (localStorage.getItem('inkchomp.mode') === 'classic') mode = 'classic'; } catch (e) {}
+try { const m = localStorage.getItem('inkchomp.mode'); if (m === 'classic' || m === 'daily') mode = m; } catch (e) {}
 try { cBest = Math.max(1, +localStorage.getItem('inkchomp.classic') || 1); } catch (e) {}
 const CLASSIC = { night: '#120d2e', floor: '#261d57', you: '#ff8a1f', youL: '#ffd7a6', them: '#18cfc0', themL: '#c4fff8', chalk: '#f3efff' };
 /* The original difficulty curve: one more Squirt every other level, a little faster every level, no cap. */
@@ -482,7 +725,7 @@ const I18N = {
     introTip: 'Grab power-ups: <strong>ink bottle</strong>, <strong>bomb</strong>, <strong>freeze</strong>, <strong>turbo</strong>. <strong>Dash</strong> through a Squirt to stun it, then chomp it.',
     play: 'Play', playLevel: n => 'Play level ' + n, tryAgain: 'Try again',
     startTut: 'Start the tutorial', skipTut: 'Skip to level 1', replayTut: 'Replay the tutorial',
-    modesAria: 'Game mode', modeAdv: 'Adventure', modeAdvSub: '20 levels \u00b7 power-ups \u00b7 friends', modeClassic: 'Classic', modeClassicSub: 'The original \u00b7 endless',
+    modesAria: 'Game mode', modeAdv: 'Adventure', modeAdvSub: '20 levels', modeClassic: 'Classic', modeClassicSub: 'The original',
     classicTitle: 'The original Ink Chomp',
     classicText: 'Roll around the night maze painting it <strong class="you">orange</strong>. The Squirts paint it <strong class="them">teal</strong>. Own the most street in 60 seconds.',
     classicTip: 'Just you and the white <strong>ink drop</strong>: grab one to chomp Squirts for 6 seconds. No dash, no other power-ups, no level cap.',
@@ -510,12 +753,63 @@ const I18N = {
     painted: (n, m) => n + ' / ' + m + ' tiles',
     tutDoneTitle: 'You’re ready!',
     tutDoneText: 'More power-ups: a <strong>bomb</strong> blasts paint everywhere, <strong>freeze</strong> stops the Squirts, <strong>turbo</strong> makes you faster. Own more street than the Squirts in 60 seconds to win!',
+    coinsAria: n => n + ' coins. Open the shop', settings: 'Settings', pause: 'Pause', close: 'Close',
+    icSign: 'Check-in', icTasks: 'Tasks', icWheel: 'Lucky spin', icShop: 'Shop', icAch: 'Trophies',
+    modeDaily: 'Daily', modeDailySub: 'New every day',
+    dailyTitle: n => 'Today: ' + n,
+    dailyBest: n => 'Your best today: <strong class="you">' + n + '%</strong> of the streets.',
+    dailyNone: 'No score yet today. Paint as much street as you can in 60 seconds.',
+    dailyFirst: 'First finish today: <strong class="gold">+50 bonus coins</strong>.',
+    dailyGo: 'Take the challenge', dailyFoot: 'A new map and a new twist every day',
+    dailyAgain: 'Play again to beat your best. More paint, more coins.', newBest: 'New best!',
+    coinsGot: n => '+' + n + ' coins', roundCoins: n => '<strong class="gold">+' + n + ' coins</strong>',
+    mods: {
+      party: ['Ink Party', 'Ink bottles everywhere. Chomp all you can!'],
+      hunt: ['The Hunt', 'Every Squirt is hunting you. Dash, dodge, survive.'],
+      speed: ['Speed Rush', 'You roll 25% faster today. Hold on tight!'],
+      warp: ['Warp Maze', 'Manholes all over the block, and four Squirts.'],
+      swarm: ['Swarm', 'Four wandering Squirts flood the streets.'],
+      frost: ['Frost Bite', 'Only freeze and bombs drop today.']
+    },
+    signTitle: 'Daily check-in', signDay: n => 'Day ' + n, signClaim: 'Check in', signDone: 'See you tomorrow!',
+    signStreak: n => 'Check in every day for bigger rewards. Streak: <strong>' + n + (n === 1 ? ' day' : ' days') + '</strong>',
+    tasksTitle: 'Daily tasks', tasksNote: 'New tasks every day at midnight.', claim: 'Claim', claimed: 'Done', todo: 'Go',
+    bonus: 'All three done', bonusSub: 'Finish every task today',
+    tasks: {
+      chomp: n => 'Chomp ' + n + ' Squirts', bottle: n => 'Grab ' + n + ' ink bottles', dash: n => 'Dash ' + n + ' times',
+      win: n => 'Win ' + n + ' rounds', paint: n => 'Paint ' + n + '% in one round', classic: n => 'Play ' + n + ' classic rounds',
+      daily: () => 'Play the daily challenge', star: n => 'Earn ' + n + ' stars', rounds: n => 'Play ' + n + ' rounds'
+    },
+    wheelTitle: 'Lucky spin', wheelFree: 'Free spin!', wheelPay: n => 'Spin for ' + n, wheelBusy: 'Spinning…',
+    wheelNote: 'One free spin every day. The gift box holds a surprise hat.',
+    shopTitle: 'Shop', tabChars: 'Friends', tabHats: 'Hats', use: 'Use', inUse: 'In use', noHat: 'No hat',
+    notEnough: 'Not enough coins. Play a round to earn more!',
+    hats: { party: 'Party hat', flower: 'Flower', santa: 'Santa hat', chef: 'Chef hat', crown: 'Crown', shades: 'Shades', wizard: 'Wizard hat', halo: 'Halo' },
+    achTitle: 'Trophies', achNote: (n, m) => n + ' of ' + m + ' trophies claimed.',
+    stats: (r, w, c) => 'Rounds <strong>' + r + '</strong> · Wins <strong>' + w + '</strong> · Chomps <strong>' + c + '</strong>',
+    ach: {
+      first: ['First steps', 'Play your first round'], win5: ['Winner', 'Win 5 rounds'], win30: ['Champion', 'Win 30 rounds'],
+      chomp50: ['Hungry', 'Chomp 50 Squirts'], chomp300: ['Big eater', 'Chomp 300 Squirts'], bottle50: ['Ink collector', 'Grab 50 ink bottles'],
+      dash200: ['Zoomies', 'Dash 200 times'], stars30: ['Star painter', 'Collect 30 stars'], stars60: ['Superstar', 'Collect all 60 stars'],
+      lv10: ['Halfway there', 'Clear level 10'], lv20: ['City painted', 'Clear all 20 levels'], classic8: ['Old school', 'Reach classic level 8'],
+      sign7: ['Regular', 'Check in 7 days in a row'], daily5: ['Daily dose', 'Finish 5 daily challenges'], hats3: ['Fashionista', 'Own 3 hats'],
+      rich: ['Piggy bank', 'Earn 3,000 coins in total']
+    },
+    setTitle: 'Settings', setLang: 'Language', setSfx: 'Sound effects', setMusic: 'Music', setVibe: 'Vibration',
+    setTut: 'Replay the tutorial', share: 'Share with friends',
+    pauseTitle: 'Paused', resume: 'Resume', restart: 'Restart', home: 'Home',
+    rewardTitle: 'You got', rewardOk: 'Yay!', newHat: n => 'New hat: ' + n, newChar: n => n + ' joins the crew!',
+    toastTask: n => 'Task done: ' + n, toastAch: n => 'Trophy: ' + n, tutGift: 'Tutorial gift',
+    loading: 'Loading…', health: 'Play in moderation. Take breaks, stretch, and have fun.',
     chars: {
       glob: ['Glob', 'orange', 'All-rounder. No weak spots.'],
       momo: ['Momo', 'pink', 'Bunny hop: dash recharges faster.'],
       luna: ['Luna', 'purple', 'Nine lives: power-ups last longer.'],
       pip: ['Pip', 'yellow', 'Tiny legs, big hurry: rolls faster.'],
-      berry: ['Berry', 'red', 'Juicy: every splash is bigger.']
+      berry: ['Berry', 'red', 'Juicy: every splash is bigger.'],
+      bear: ['Bruno', 'brown', 'Strong paws: bigger splashes, longer power-ups.'],
+      frog: ['Hopper', 'green', 'Hop hop: rolls faster, dash recharges faster.'],
+      puppy: ['Biscuit', 'blue', 'Zoom zoom: the fastest dash recharge.']
     },
     levels: [
       ['Back Alley', 'Two slow Squirts. Learn the streets.'],
@@ -551,7 +845,7 @@ const I18N = {
     introTip: '撿道具：<strong>墨水瓶</strong>、<strong>炸彈</strong>、<strong>冰凍</strong>、<strong>加速</strong>。用<strong>衝刺</strong>撞暈小噴噴，再回頭吃掉牠！',
     play: '開始', playLevel: n => '開始第 ' + n + ' 關', tryAgain: '再試一次',
     startTut: '開始新手教學', skipTut: '跳過，直接玩第 1 關', replayTut: '重看新手教學',
-    modesAria: '遊戲模式', modeAdv: '冒險模式', modeAdvSub: '20 關・道具・角色', modeClassic: '經典模式', modeClassicSub: '最初的玩法・無限關卡',
+    modesAria: '遊戲模式', modeAdv: '冒險模式', modeAdvSub: '20 關冒險', modeClassic: '經典模式', modeClassicSub: '最初的玩法',
     classicTitle: '最初的噴墨大胃王',
     classicText: '在夜晚的迷宮裡滾來滾去，把街道塗成<strong class="you">橘色</strong>，小噴噴會塗成<strong class="them">青綠色</strong>。60 秒內佔領最多街道就贏了！',
     classicTip: '只有白色的<strong>墨水滴</strong>：吃到後 6 秒內可以吃掉小噴噴。沒有衝刺、沒有其他道具，關卡沒有盡頭。',
@@ -579,12 +873,63 @@ const I18N = {
     painted: (n, m) => n + ' / ' + m + ' 格',
     tutDoneTitle: '準備好了！',
     tutDoneText: '還有更多道具：<strong>炸彈</strong>會炸出一大片墨水，<strong>冰凍</strong>讓小噴噴動不了，<strong>加速</strong>讓你跑更快。60 秒內地盤比小噴噴多就贏了！',
+    coinsAria: n => n + ' 金幣，打開商店', settings: '設定', pause: '暫停', close: '關閉',
+    icSign: '簽到', icTasks: '任務', icWheel: '轉盤', icShop: '商店', icAch: '成就',
+    modeDaily: '每日挑戰', modeDailySub: '每天不一樣',
+    dailyTitle: n => '今日：' + n,
+    dailyBest: n => '今天最佳：塗了 <strong class="you">' + n + '%</strong> 的街道。',
+    dailyNone: '今天還沒有成績。60 秒內盡量塗滿街道！',
+    dailyFirst: '今天第一次完成：<strong class="gold">額外 +50 金幣</strong>。',
+    dailyGo: '接受挑戰', dailyFoot: '每天新地圖、新玩法',
+    dailyAgain: '再玩一次刷新紀錄，塗得越多，金幣越多。', newBest: '新紀錄！',
+    coinsGot: n => '+' + n + ' 金幣', roundCoins: n => '<strong class="gold">+' + n + ' 金幣</strong>',
+    mods: {
+      party: ['墨水派對', '到處都是墨水瓶，盡情吃掉小噴噴！'],
+      hunt: ['大追捕', '每隻小噴噴都在追你。衝刺、閃避、活下去！'],
+      speed: ['極速狂飆', '今天你跑快 25%，抓穩了！'],
+      warp: ['傳送迷宮', '到處都是人孔蓋，還有四隻小噴噴。'],
+      swarm: ['大軍壓境', '四隻小噴噴在街上到處亂塗。'],
+      frost: ['冰天雪地', '今天只會掉落冰凍和炸彈。']
+    },
+    signTitle: '每日簽到', signDay: n => '第 ' + n + ' 天', signClaim: '簽到', signDone: '明天再來！',
+    signStreak: n => '每天簽到，獎勵越來越多。已連續 <strong>' + n + ' 天</strong>',
+    tasksTitle: '每日任務', tasksNote: '每天午夜更新任務。', claim: '領取', claimed: '已領', todo: '去完成',
+    bonus: '三項全完成', bonusSub: '完成今天所有任務',
+    tasks: {
+      chomp: n => '吃掉 ' + n + ' 隻小噴噴', bottle: n => '撿 ' + n + ' 個墨水瓶', dash: n => '衝刺 ' + n + ' 次',
+      win: n => '贏 ' + n + ' 局', paint: n => '一局塗滿 ' + n + '%', classic: n => '玩 ' + n + ' 局經典模式',
+      daily: () => '玩一次每日挑戰', star: n => '拿到 ' + n + ' 顆星', rounds: n => '玩 ' + n + ' 局'
+    },
+    wheelTitle: '幸運轉盤', wheelFree: '免費轉一次！', wheelPay: n => n + ' 金幣轉一次', wheelBusy: '轉動中…',
+    wheelNote: '每天可以免費轉一次。禮物盒裡是隨機帽子。',
+    shopTitle: '商店', tabChars: '角色', tabHats: '帽子', use: '使用', inUse: '使用中', noHat: '不戴帽子',
+    notEnough: '金幣不夠，玩一局賺更多吧！',
+    hats: { party: '派對帽', flower: '小花', santa: '聖誕帽', chef: '廚師帽', crown: '皇冠', shades: '墨鏡', wizard: '巫師帽', halo: '天使光環' },
+    achTitle: '成就', achNote: (n, m) => '已領取 ' + n + ' / ' + m + ' 個成就。',
+    stats: (r, w, c) => '對局 <strong>' + r + '</strong> · 勝利 <strong>' + w + '</strong> · 吃掉 <strong>' + c + '</strong>',
+    ach: {
+      first: ['初次登場', '玩第一局'], win5: ['小勝利', '贏 5 局'], win30: ['常勝軍', '贏 30 局'],
+      chomp50: ['肚子餓了', '吃掉 50 隻小噴噴'], chomp300: ['大胃王', '吃掉 300 隻小噴噴'], bottle50: ['墨水收藏家', '撿 50 個墨水瓶'],
+      dash200: ['衝衝衝', '衝刺 200 次'], stars30: ['星星畫家', '收集 30 顆星'], stars60: ['超級巨星', '收集全部 60 顆星'],
+      lv10: ['過半了', '通過第 10 關'], lv20: ['塗滿全城', '通過全部 20 關'], classic8: ['懷舊玩家', '經典模式到達第 8 關'],
+      sign7: ['全勤獎', '連續簽到 7 天'], daily5: ['每日一玩', '完成 5 次每日挑戰'], hats3: ['時尚達人', '擁有 3 頂帽子'],
+      rich: ['小豬撲滿', '累計賺到 3,000 金幣']
+    },
+    setTitle: '設定', setLang: '語言', setSfx: '音效', setMusic: '音樂', setVibe: '震動',
+    setTut: '重玩新手教學', share: '分享給好友',
+    pauseTitle: '暫停中', resume: '繼續遊戲', restart: '重新開始', home: '回到主頁',
+    rewardTitle: '恭喜獲得', rewardOk: '太棒了！', newHat: n => '新帽子：' + n, newChar: n => n + ' 加入了！',
+    toastTask: n => '任務完成：' + n, toastAch: n => '成就達成：' + n, tutGift: '新手禮物',
+    loading: '載入中…', health: '抵制不良遊戲，拒絕盜版遊戲。注意自我保護，謹防受騙上當。適度遊戲益腦，沉迷遊戲傷身。合理安排時間，享受健康生活。',
     chars: {
       glob: ['咕嚕', '橘色', '全能型，沒有弱點。'],
       momo: ['桃桃', '粉紅色', '兔兔跳：衝刺冷卻更快。'],
       luna: ['露娜', '紫色', '九條命：道具效果更持久。'],
       pip: ['啾啾', '黃色', '小短腿跑很快：移動速度更快。'],
-      berry: ['莓莓', '紅色', '多汁：每次濺墨範圍更大。']
+      berry: ['莓莓', '紅色', '多汁：每次濺墨範圍更大。'],
+      bear: ['熊熊', '咖啡色', '力氣大：濺墨更大，道具更持久。'],
+      frog: ['呱呱', '綠色', '跳跳蛙：跑得快，衝刺冷卻也快。'],
+      puppy: ['汪汪', '藍色', '衝衝衝：衝刺冷卻最短。']
     },
     levels: [
       ['後巷', '兩隻慢吞吞的小噴噴，先熟悉街道吧。'],
@@ -620,7 +965,7 @@ const I18N = {
     introTip: '捡道具：<strong>墨水瓶</strong>、<strong>炸弹</strong>、<strong>冰冻</strong>、<strong>加速</strong>。用<strong>冲刺</strong>撞晕小喷喷，再回头吃掉它！',
     play: '开始', playLevel: n => '开始第 ' + n + ' 关', tryAgain: '再试一次',
     startTut: '开始新手教学', skipTut: '跳过，直接玩第 1 关', replayTut: '重看新手教学',
-    modesAria: '游戏模式', modeAdv: '冒险模式', modeAdvSub: '20 关・道具・角色', modeClassic: '经典模式', modeClassicSub: '最初的玩法・无限关卡',
+    modesAria: '游戏模式', modeAdv: '冒险模式', modeAdvSub: '20 关冒险', modeClassic: '经典模式', modeClassicSub: '最初的玩法',
     classicTitle: '最初的喷墨大胃王',
     classicText: '在夜晚的迷宫里滚来滚去，把街道涂成<strong class="you">橙色</strong>，小喷喷会涂成<strong class="them">青绿色</strong>。60 秒内占领最多街道就赢了！',
     classicTip: '只有白色的<strong>墨水滴</strong>：吃到后 6 秒内可以吃掉小喷喷。没有冲刺、没有其他道具，关卡没有尽头。',
@@ -648,12 +993,63 @@ const I18N = {
     painted: (n, m) => n + ' / ' + m + ' 格',
     tutDoneTitle: '准备好了！',
     tutDoneText: '还有更多道具：<strong>炸弹</strong>会炸出一大片墨水，<strong>冰冻</strong>让小喷喷动不了，<strong>加速</strong>让你跑得更快。60 秒内地盘比小喷喷多就赢了！',
+    coinsAria: n => n + ' 金币，打开商店', settings: '设置', pause: '暂停', close: '关闭',
+    icSign: '签到', icTasks: '任务', icWheel: '转盘', icShop: '商店', icAch: '成就',
+    modeDaily: '每日挑战', modeDailySub: '每天不一样',
+    dailyTitle: n => '今日：' + n,
+    dailyBest: n => '今天最佳：涂了 <strong class="you">' + n + '%</strong> 的街道。',
+    dailyNone: '今天还没有成绩。60 秒内尽量涂满街道！',
+    dailyFirst: '今天第一次完成：<strong class="gold">额外 +50 金币</strong>。',
+    dailyGo: '接受挑战', dailyFoot: '每天新地图、新玩法',
+    dailyAgain: '再玩一次刷新纪录，涂得越多，金币越多。', newBest: '新纪录！',
+    coinsGot: n => '+' + n + ' 金币', roundCoins: n => '<strong class="gold">+' + n + ' 金币</strong>',
+    mods: {
+      party: ['墨水派对', '到处都是墨水瓶，尽情吃掉小喷喷！'],
+      hunt: ['大追捕', '每只小喷喷都在追你。冲刺、闪避、活下去！'],
+      speed: ['极速狂飙', '今天你跑快 25%，抓稳了！'],
+      warp: ['传送迷宫', '到处都是井盖，还有四只小喷喷。'],
+      swarm: ['大军压境', '四只小喷喷在街上到处乱涂。'],
+      frost: ['冰天雪地', '今天只会掉落冰冻和炸弹。']
+    },
+    signTitle: '每日签到', signDay: n => '第 ' + n + ' 天', signClaim: '签到', signDone: '明天再来！',
+    signStreak: n => '每天签到，奖励越来越多。已连续 <strong>' + n + ' 天</strong>',
+    tasksTitle: '每日任务', tasksNote: '每天午夜更新任务。', claim: '领取', claimed: '已领', todo: '去完成',
+    bonus: '三项全完成', bonusSub: '完成今天所有任务',
+    tasks: {
+      chomp: n => '吃掉 ' + n + ' 只小喷喷', bottle: n => '捡 ' + n + ' 个墨水瓶', dash: n => '冲刺 ' + n + ' 次',
+      win: n => '赢 ' + n + ' 局', paint: n => '一局涂满 ' + n + '%', classic: n => '玩 ' + n + ' 局经典模式',
+      daily: () => '玩一次每日挑战', star: n => '拿到 ' + n + ' 颗星', rounds: n => '玩 ' + n + ' 局'
+    },
+    wheelTitle: '幸运转盘', wheelFree: '免费转一次！', wheelPay: n => n + ' 金币转一次', wheelBusy: '转动中…',
+    wheelNote: '每天可以免费转一次。礼物盒里是随机帽子。',
+    shopTitle: '商店', tabChars: '角色', tabHats: '帽子', use: '使用', inUse: '使用中', noHat: '不戴帽子',
+    notEnough: '金币不够，玩一局赚更多吧！',
+    hats: { party: '派对帽', flower: '小花', santa: '圣诞帽', chef: '厨师帽', crown: '皇冠', shades: '墨镜', wizard: '巫师帽', halo: '天使光环' },
+    achTitle: '成就', achNote: (n, m) => '已领取 ' + n + ' / ' + m + ' 个成就。',
+    stats: (r, w, c) => '对局 <strong>' + r + '</strong> · 胜利 <strong>' + w + '</strong> · 吃掉 <strong>' + c + '</strong>',
+    ach: {
+      first: ['初次登场', '玩第一局'], win5: ['小胜利', '赢 5 局'], win30: ['常胜军', '赢 30 局'],
+      chomp50: ['肚子饿了', '吃掉 50 只小喷喷'], chomp300: ['大胃王', '吃掉 300 只小喷喷'], bottle50: ['墨水收藏家', '捡 50 个墨水瓶'],
+      dash200: ['冲冲冲', '冲刺 200 次'], stars30: ['星星画家', '收集 30 颗星'], stars60: ['超级巨星', '收集全部 60 颗星'],
+      lv10: ['过半了', '通过第 10 关'], lv20: ['涂满全城', '通过全部 20 关'], classic8: ['怀旧玩家', '经典模式到达第 8 关'],
+      sign7: ['全勤奖', '连续签到 7 天'], daily5: ['每日一玩', '完成 5 次每日挑战'], hats3: ['时尚达人', '拥有 3 顶帽子'],
+      rich: ['小猪存钱罐', '累计赚到 3,000 金币']
+    },
+    setTitle: '设置', setLang: '语言', setSfx: '音效', setMusic: '音乐', setVibe: '震动',
+    setTut: '重玩新手教程', share: '分享给好友',
+    pauseTitle: '暂停中', resume: '继续游戏', restart: '重新开始', home: '回到主页',
+    rewardTitle: '恭喜获得', rewardOk: '太棒了！', newHat: n => '新帽子：' + n, newChar: n => n + ' 加入了！',
+    toastTask: n => '任务完成：' + n, toastAch: n => '成就达成：' + n, tutGift: '新手礼物',
+    loading: '加载中…', health: '抵制不良游戏，拒绝盗版游戏。注意自我保护，谨防受骗上当。适度游戏益脑，沉迷游戏伤身。合理安排时间，享受健康生活。',
     chars: {
       glob: ['咕噜', '橙色', '全能型，没有弱点。'],
       momo: ['桃桃', '粉红色', '兔兔跳：冲刺冷却更快。'],
       luna: ['露娜', '紫色', '九条命：道具效果更持久。'],
       pip: ['啾啾', '黄色', '小短腿跑很快：移动速度更快。'],
-      berry: ['莓莓', '红色', '多汁：每次溅墨范围更大。']
+      berry: ['莓莓', '红色', '多汁：每次溅墨范围更大。'],
+      bear: ['熊熊', '咖啡色', '力气大：溅墨更大，道具更持久。'],
+      frog: ['呱呱', '绿色', '跳跳蛙：跑得快，冲刺冷却也快。'],
+      puppy: ['汪汪', '蓝色', '冲冲冲：冲刺冷却最短。']
     },
     levels: [
       ['后巷', '两只慢吞吞的小喷喷，先熟悉街道吧。'],
@@ -742,7 +1138,11 @@ const CHARS = [
   { id: 'momo', ink: ['#ff6fae', '#ffd6e8', '#c23a78', '#d63c82'], acc: 'bunny', p: { dashCD: 2.4 } },
   { id: 'luna', ink: ['#9b6bff', '#e6dbff', '#5f35c4', '#7346e0'], acc: 'kitty', p: { power: 1.35 } },
   { id: 'pip', ink: ['#ffc21a', '#fff2b8', '#b88400', '#a07000'], acc: 'chick', p: { speed: 1.08 } },
-  { id: 'berry', ink: ['#ff4f64', '#ffd3d9', '#b81d33', '#d42b42'], acc: 'berry', p: { splash: 0.8 } }
+  { id: 'berry', ink: ['#ff4f64', '#ffd3d9', '#b81d33', '#d42b42'], acc: 'berry', p: { splash: 0.8 } },
+  /* Friends bought in the shop with coins. */
+  { id: 'bear', ink: ['#c27a48', '#f2d6bf', '#7a4520', '#94531f'], acc: 'bear', p: { splash: 0.6, power: 1.15 }, price: 600 },
+  { id: 'frog', ink: ['#8ccf1e', '#e6f8c2', '#4a7a08', '#4f8a0a'], acc: 'frog', p: { speed: 1.05, dashCD: 2.8 }, price: 800 },
+  { id: 'puppy', ink: ['#4d8dff', '#d9e6ff', '#1f4fb8', '#2a5fd0'], acc: 'puppy', p: { dashCD: 2.2, splash: 0.3 }, price: 1000 }
 ];
 const RIVAL_ACC = ['horns', 'antenna', 'bow', 'sprout'];
 let hero = CHARS[0];
@@ -841,7 +1241,7 @@ function startMusic() {
   if (!ac) return;
   stopMusic();
   if (!master) { master = ac.createGain(); master.connect(ac.destination); }
-  master.gain.value = muted ? 0 : 0.6;
+  master.gain.value = P.set.music ? 0.6 : 0;
   step = 0; nextNote = ac.currentTime + 0.08;
   musicTimer = setInterval(() => {
     const s16 = 60 / (rush ? 168 : 144) / 4;
@@ -932,30 +1332,33 @@ function makeWeather() {
 
 function setup(lv) {
   level = lv;
-  L = lv === 0 ? TUT_LV : mode === 'classic' ? classicLevel(lv) : LEVELS[lv - 1]; TH = THEMES[L.theme];
+  L = lv === 0 ? TUT_LV : mode === 'daily' ? dailyLevel() : mode === 'classic' ? classicLevel(lv) : LEVELS[lv - 1]; TH = THEMES[L.theme];
   if (L.classic) { W = 19; H = 21; } else pickGrid();
-  genMaze();
+  if (L.daily) withSeed(L.seed, genMaze); else genMaze();
+  run = { chomps: 0, bottles: 0, dashes: 0 };
   seed = rnd(1e9);
   paint = Array.from({ length: H }, () => Array(W).fill(0));
   paintT = Array.from({ length: H }, () => Array(W).fill(-9));
   counts = [0, 0, 0];
   const mid = (W - 1) / 2;
   let hm = (H - 1) / 2; if (hm % 2 === 0) hm--;
-  player = mk(mid, H - 2, 1, 'you', L.classic ? 6.4 : 6.4 * (hero.p.speed || 1));
+  player = mk(mid, H - 2, 1, 'you', L.classic ? 6.4 : 6.4 * (hero.p.speed || 1) * (L.fast || 1));
   const homes = [[1, 1], [W - 2, 1], [mid, 1], [mid, hm]];
   rivals = [];
   for (let i = 0; i < L.n; i++) {
-    const hunter = L.classic ? lv > 1 && i % 2 === 1 : (i === 1 && L.h >= 1) || (i === 2 && L.h >= 2);
+    const hunter = L.classic ? lv > 1 && i % 2 === 1 : L.h >= 9 || (i === 1 && L.h >= 1) || (i === 2 && L.h >= 2);
     const r = mk(homes[i][0], homes[i][1], 2, hunter ? 'hunter' : 'painter', L.sp);
     r.wander = L.wd;
     rivals.push(r);
   }
   warps = [];
-  if (L.warps) placeWarps();
+  if (L.warps) { if (L.daily) withSeed(L.seed + 1, placeWarps); else placeWarps(); }
   tanks = []; parts = []; floats = [];
   timeLeft = ROUND; frenzy = 0; tankTimer = L.ink ? 1.5 : 3; shake = 0; flash = 0;
   freeze = 0; boost = 0; dashT = 0; dashCD = 0; combo = 0; comboT = 0; rush = false;
-  banner = L.classic ? null : lv === 0 ? { s1: t('tutorial'), s2: t('tutBanner'), life: 2.2 } : { s1: t('level', lv), s2: lvName(lv - 1).toUpperCase(), life: 2.2 };
+  banner = L.classic ? null : lv === 0 ? { s1: t('tutorial'), s2: t('tutBanner'), life: 2.2 }
+    : L.daily ? { s1: t('modeDaily'), s2: modText()[0].toUpperCase(), life: 2.2 }
+    : { s1: t('level', lv), s2: lvName(lv - 1).toUpperCase(), life: 2.2 };
   makeWeather();
   resize();
   paintTile(player.cx, player.cy, 1);
@@ -1264,6 +1667,7 @@ function pickUp(tk) {
   if (tk.k === 'ink') {
     burst(tk.x, tk.y, 1, L.classic ? 3 : 3 + splashBonus());
     frenzy = L.classic ? 6 : 6 * pw();
+    if (!tut) run.bottles++;
     say(t('megaInk'));
     beep(520, 0.12); setTimeout(() => beep(780, 0.2), 90);
   } else if (tk.k === 'bomb') {
@@ -1311,7 +1715,7 @@ function steer(x, y) {
 function dash() {
   if (state !== 'play' || L.classic || player.dead || dashCD > 0 || (!player.dx && !player.dy && !player.wx && !player.wy)) return;
   dashT = 0.3; dashCD = dashMax();
-  if (tut) tut.dashed = true;
+  if (tut) tut.dashed = true; else run.dashes++;
   beep(260, 0.18, 'sawtooth', 0.04); setTimeout(() => beep(520, 0.12, 'triangle', 0.05), 50);
 }
 
@@ -1326,9 +1730,11 @@ function splat(e, byTeam) {
     e.wx = 0; e.wy = 0; frenzy = 0; boost = 0; dashT = 0;
     floats.push({ x: x + 0.5, y, s: t('splat'), life: 1 });
     beep(180, 0.4, 'sawtooth', 0.07);
+    buzz(true);
   } else {
     const words = t('chomps');
-    if (tut) { if (frenzy > 0) tut.chompF = true; else tut.chompS = true; }
+    if (tut) { if (frenzy > 0) tut.chompF = true; else tut.chompS = true; } else run.chomps++;
+    buzz(false);
     floats.push({ x: x + 0.5, y, s: words[L.classic ? 0 : Math.min(3, combo - 1)], life: L.classic ? 1 : 1 + 0.2 * combo });
     const up = Math.pow(1.25, combo - 1);
     beep(300 * up, 0.08); setTimeout(() => beep(600 * up, 0.15), 70);
@@ -1383,7 +1789,8 @@ function update(dt) {
       if (open(x, y) && Math.abs(x - player.cx) + Math.abs(y - player.cy) > 5 && !tanks.some(t => t.x === x && t.y === y)) {
         const wOf = it => it.k === 'ink' ? (L.ink || it.w) : it.w;
         let roll = Math.random() * ITEMS.reduce((a, it) => a + wOf(it), 0), k = 'ink';
-        if (!L.classic) for (const it of ITEMS) { roll -= wOf(it); if (roll < 0) { k = it.k; break; } }
+        if (L.only) k = L.only[rnd(L.only.length)];
+        else if (!L.classic) for (const it of ITEMS) { roll -= wOf(it); if (roll < 0) { k = it.k; break; } }
         tanks.push({ x, y, k }); break;
       }
     }
@@ -1431,7 +1838,8 @@ function blob(e, body, lite, deep, isPlayer) {
     fx: e.fx, fy: e.fy, body, lite, deep, isPlayer, scared, big,
     moving: !still && !!(e.dx || e.dy), time: clockNow + e.home[0] * 0.37,
     gape: isPlayer ? 0.12 + 0.3 * Math.abs(Math.sin(clockNow * (big ? 16 : 10))) : (scared ? 0.22 : 0.08),
-    acc: isPlayer ? hero.acc : RIVAL_ACC[Math.max(0, rivals.indexOf(e)) % RIVAL_ACC.length]
+    acc: isPlayer ? hero.acc : RIVAL_ACC[Math.max(0, rivals.indexOf(e)) % RIVAL_ACC.length],
+    hat: isPlayer ? P.hat : ''
   });
   ctx.restore();
 }
@@ -1453,6 +1861,11 @@ function accBack(g, r, o) {
     g.fillStyle = '#ffb3d9';
     g.beginPath(); g.moveTo(s * r * 0.24, -r * 0.86); g.quadraticCurveTo(s * r * 0.42, -r * 1.3, s * r * 0.68, -r * 1.22);
     g.quadraticCurveTo(s * r * 0.66, -r * 0.92, s * r * 0.66, -r * 0.66); g.closePath(); g.fill(); g.stroke();
+  } else if (o.acc === 'bear') for (const s of [-1, 1]) {
+    g.fillStyle = o.body; g.beginPath(); g.arc(s * r * 0.64, -r * 0.7, r * 0.27, 0, 6.283); g.fill(); g.stroke();
+    g.fillStyle = '#ffc6a8'; g.beginPath(); g.arc(s * r * 0.64, -r * 0.7, r * 0.14, 0, 6.283); g.fill();
+  } else if (o.acc === 'frog') for (const s of [-1, 1]) {
+    g.fillStyle = o.body; g.beginPath(); g.arc(s * r * 0.42, -r * 0.74, r * 0.33, 0, 6.283); g.fill(); g.stroke();
   } else if (o.acc === 'antenna') {
     g.beginPath(); g.moveTo(0, -r * 0.92); g.quadraticCurveTo(r * 0.05, -r * 1.3, r * 0.26 + wig * r, -r * 1.42); g.stroke();
     g.fillStyle = '#ffe27a'; g.beginPath(); g.arc(r * 0.26 + wig * r, -r * 1.42, r * 0.15, 0, 6.283); g.fill(); g.stroke();
@@ -1484,6 +1897,16 @@ function accFront(g, r, o) {
     g.fillStyle = '#ff7fb6';
     for (const s of [-1, 1]) { g.beginPath(); g.ellipse(bx + s * r * 0.2, by, r * 0.22, r * 0.15, s * 0.4, 0, 6.283); g.fill(); g.stroke(); }
     g.beginPath(); g.arc(bx, by, r * 0.09, 0, 6.283); g.fill(); g.stroke();
+  } else if (o.acc === 'bear') { /* a soft muzzle and a little nose */
+    g.fillStyle = o.lite; g.beginPath(); g.ellipse(0, r * 0.36, r * 0.27, r * 0.19, 0, 0, 6.283); g.fill();
+    g.fillStyle = COL.night; g.beginPath(); g.ellipse(0, r * 0.25, r * 0.09, r * 0.06, 0, 0, 6.283); g.fill();
+  } else if (o.acc === 'frog') { /* eyeballs on top of the head */
+    g.fillStyle = '#fff';
+    for (const s of [-1, 1]) { g.beginPath(); g.arc(s * r * 0.42, -r * 0.74, r * 0.23, 0, 6.283); g.fill(); g.stroke(); }
+  } else if (o.acc === 'puppy') { /* floppy ears and a patch over one eye */
+    g.fillStyle = o.deep;
+    for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * r * 0.92, -r * 0.18, r * 0.22, r * 0.44, s * 0.35, 0, 6.283); g.fill(); g.stroke(); }
+    g.fillStyle = o.lite; g.beginPath(); g.ellipse(r * 0.34, r * 0.02, r * 0.24, r * 0.22, 0, 0, 6.283); g.fill();
   } else if (o.acc === 'sprout') {
     g.save(); g.strokeStyle = '#2f8f45'; g.fillStyle = '#7fd98a';
     g.beginPath(); g.moveTo(0, -r * 0.92); g.lineTo(0, -r * 1.22); g.stroke();
@@ -1527,14 +1950,15 @@ function creature(g, x, y, r, o) {
   const lx = fx_ * r * 0.07, ly = fy_ * r * 0.05, ink = COL.night;
   g.fillStyle = 'rgba(255,118,160,0.5)';
   for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * r * 0.62 + lx * 0.5, r * 0.32, r * 0.15, r * 0.09, 0, 0, 6.283); g.fill(); }
+  const frog = o.acc === 'frog';
   for (const s of [-1, 1]) {
-    const ex = s * r * 0.34 + lx, ey = r * 0.05 + ly;
+    const ex = frog ? s * r * 0.42 + lx * 0.7 : s * r * 0.34 + lx, ey = frog ? -r * 0.72 + ly * 0.7 : r * 0.05 + ly;
     if (o.scared) {
       g.fillStyle = '#fff'; g.strokeStyle = ink;
       g.beginPath(); g.arc(ex, ey, r * 0.16, 0, 6.283); g.fill(); g.stroke();
       g.fillStyle = ink; g.beginPath(); g.arc(ex + Math.sin(t * 30) * r * 0.03, ey, r * 0.06, 0, 6.283); g.fill();
     } else {
-      const ew = o.isPlayer ? 0.17 : 0.13, eh = o.isPlayer ? 0.22 : 0.16;
+      const ew = frog ? 0.11 : o.isPlayer ? 0.17 : 0.13, eh = frog ? 0.14 : o.isPlayer ? 0.22 : 0.16;
       g.fillStyle = ink;
       g.beginPath(); g.ellipse(ex, ey, r * ew, r * eh, 0, 0, 6.283); g.fill();
       g.fillStyle = '#fff';
@@ -1570,6 +1994,8 @@ function creature(g, x, y, r, o) {
     g.fillStyle = '#ff7fa8'; g.beginPath(); g.ellipse(mx, my + r * 0.08, r * 0.08, r * 0.05, 0, 0, 6.283); g.fill();
   } else if (o.acc === 'kitty') {
     g.beginPath(); g.arc(mx - r * 0.07, my, r * 0.07, 0.2, 2.9); g.arc(mx + r * 0.07, my, r * 0.07, 0.24, 2.94); g.stroke();
+  } else if (frog) { /* a wide froggy grin */
+    g.beginPath(); g.arc(mx, my - r * 0.2, r * 0.3, 0.45, 2.69); g.stroke();
   } else {
     g.beginPath(); g.arc(mx, my - r * 0.04, r * 0.1, 0.35, 2.8); g.stroke();
   }
@@ -1579,6 +2005,7 @@ function creature(g, x, y, r, o) {
     for (const s of [-1, 1]) for (const k of [-1, 1]) { g.moveTo(s * r * 0.7, r * 0.28 + k * r * 0.06); g.lineTo(s * r * 1.05, r * 0.24 + k * r * 0.14); }
     g.stroke();
   }
+  if (o.hat) drawHat(g, r, o.hat);
   g.restore();
 }
 
@@ -1598,7 +2025,7 @@ function applyHero(c) {
 function renderChars() {
   const box = $('chars'), d = Math.min(2, window.devicePixelRatio || 1);
   box.textContent = '';
-  CHARS.forEach(c => {
+  CHARS.filter(owns).forEach(c => {
     const ct = charText(c);
     const b = document.createElement('button'), cv2 = document.createElement('canvas');
     b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.id = c.id;
@@ -1606,7 +2033,7 @@ function renderChars() {
     b.setAttribute('aria-checked', String(c.id === hero.id));
     cv2.width = cv2.height = 48 * d;
     const g = cv2.getContext('2d'); g.scale(d, d);
-    creature(g, 24, 27, 13, { fx: 0, fy: 0, body: c.ink[0], lite: c.ink[1], deep: c.ink[2], isPlayer: true, gape: 0, acc: c.acc });
+    creature(g, 24, 27, 13, { fx: 0, fy: 0, body: c.ink[0], lite: c.ink[1], deep: c.ink[2], isPlayer: true, gape: 0, acc: c.acc, hat: P.hat });
     const n = document.createElement('span'); n.textContent = ct.name;
     b.append(cv2, n);
     b.addEventListener('click', () => { applyHero(c); beep(660, 0.08, 'triangle', 0.05); });
@@ -1973,25 +2400,45 @@ function hud(force) {
   $('barYou').style.width = a + '%'; $('barThem').style.width = b + '%';
   $('pctYou').textContent = t('you', a); $('pctThem').textContent = t('rivals', b);
   $('clock').textContent = tut ? '\u2014' : s; $('clock').classList.toggle('low', !tut && s <= 10);
-  $('lvl').textContent = level === 0 ? t('tutorial') : t('level', level);
+  $('lvl').textContent = level === 0 ? t('tutorial') : L.daily ? t('modeDaily') : t('level', level);
   const d = $('dash');
   d.style.setProperty('--fill', Math.round(100 * (1 - dashCD / dashMax())) + '%');
   d.classList.toggle('cool', dashCD > 0);
 }
 
 function finish() {
-  state = 'over';
+  setState('over');
   const a = Math.round(100 * counts[1] / openCount), b = Math.round(100 * counts[2] / openCount);
   const won = counts[1] > counts[2];
   hud(true);
   stopMusic();
+  if (L.daily) {
+    const ds = dailyState(), first = !ds.done, newBest = a > ds.best;
+    ds.best = Math.max(ds.best, a);
+    if (first) { ds.done = true; P.stats.dailies++; }
+    const coins = 10 + Math.floor(a / 2) + run.chomps * 2 + (first ? 50 : 0);
+    addCoins(coins);
+    endRound(won, a, 0);
+    if (won || newBest) { beep(520, 0.15); setTimeout(() => beep(660, 0.15), 140); setTimeout(() => beep(880, 0.3), 280); }
+    else beep(200, 0.5, 'sawtooth', 0.06);
+    result = { won, lastLevel: false, a, b, got: 0, tie: counts[1] === counts[2], coins, first, newBest, bestPct: ds.best };
+    $('go').dataset.next = 1;
+    cardMode = 'result';
+    renderCard();
+    $('card').hidden = false;
+    $('go').focus();
+    return;
+  }
   if (L.classic) {
     if (won) {
       cBest = Math.max(cBest, level + 1);
       try { localStorage.setItem('inkchomp.classic', cBest); } catch (e) {}
       beep(520, 0.15); setTimeout(() => beep(660, 0.15), 140); setTimeout(() => beep(880, 0.3), 280);
     } else beep(200, 0.5, 'sawtooth', 0.06);
-    result = { won, lastLevel: false, a, b, got: 0, tie: counts[1] === counts[2] };
+    const coins = (won ? 15 + 2 * level : 5) + run.chomps * 2;
+    addCoins(coins);
+    endRound(won, a, 0);
+    result = { won, lastLevel: false, a, b, got: 0, tie: counts[1] === counts[2], coins };
     $('go').dataset.next = won ? level + 1 : level;
     cardMode = 'result';
     renderCard();
@@ -2011,7 +2458,10 @@ function finish() {
     try { localStorage.setItem('inkchomp.best', best); } catch (e) {}
     beep(520, 0.15); setTimeout(() => beep(660, 0.15), 140); setTimeout(() => beep(880, 0.3), 280);
   } else beep(200, 0.5, 'sawtooth', 0.06);
-  result = { won, lastLevel, a, b, got, tie: counts[1] === counts[2] };
+  const coins = (won ? 20 + 10 * got : 5) + run.chomps * 2 + run.bottles;
+  addCoins(coins);
+  endRound(won, a, got);
+  result = { won, lastLevel, a, b, got, tie: counts[1] === counts[2], coins };
   $('go').dataset.next = won ? (lastLevel ? 1 : level + 1) : level;
   cardMode = 'result';
   renderCard();
@@ -2051,11 +2501,34 @@ function renderCard() {
   const ct = charText(hero), next = +$('go').dataset.next || 1, cl = mode === 'classic';
   let title, text, tip = '', go;
   document.querySelectorAll('#modes button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.mode === mode)));
-  for (const id of ['chars', 'perk', 'levels', 'tutBtn']) $(id).hidden = cl;
+  for (const id of ['chars', 'perk']) $(id).hidden = cl;
+  for (const id of ['levels', 'tutBtn']) $(id).hidden = mode !== 'adv';
+  refreshDots();
+  if (mode === 'daily') {
+    const r = cardMode === 'result' && result, ds = dailyState(), [mname, mdesc] = modText();
+    if (r) {
+      title = r.newBest ? t('newBest') : r.won ? t('win') : r.tie ? t('tie') : t('lose');
+      text = '<strong class="you">' + t('you', r.a) + '</strong> · <strong class="them">' + t('rivals', r.b) + '</strong><br>' +
+        t('dailyBest', r.bestPct) + '<br>' + t('roundCoins', r.coins);
+      tip = t('dailyAgain');
+      go = t('tryAgain');
+    } else {
+      title = t('dailyTitle', mname);
+      text = mdesc;
+      tip = (ds.best ? t('dailyBest', ds.best) : t('dailyNone')) + (ds.done ? '' : '<br>' + t('dailyFirst'));
+      go = t('dailyGo');
+    }
+    $('cardTitle').textContent = title;
+    $('cardText').innerHTML = text;
+    $('cardTip').innerHTML = tip; $('cardTip').hidden = !tip;
+    $('go').textContent = go;
+    $('cardFoot').textContent = t('dailyFoot');
+    return;
+  }
   if (cl) {
     const r = cardMode === 'result' && result;
     title = !r ? t('classicTitle') : r.won ? t('win') : r.tie ? t('tie') : t('lose');
-    text = !r ? t('classicText') : '<strong class="you">' + t('you', r.a) + '</strong> · <strong class="them">' + t('rivals', r.b) + '</strong>';
+    text = !r ? t('classicText') : '<strong class="you">' + t('you', r.a) + '</strong> · <strong class="them">' + t('rivals', r.b) + '</strong><br>' + t('roundCoins', r.coins);
     tip = !r ? t('classicTip') : r.won ? t('classicNext', level + 1) : t('classicLose');
     go = !r ? (next > 1 ? t('playLevel', next) : t('classicGo')) : r.won ? t('level', level + 1) : t('tryAgain');
     $('cardTitle').textContent = title;
@@ -2072,11 +2545,11 @@ function renderCard() {
     title = r.won ? (r.lastLevel ? t('winAll') : t('win')) : r.tie ? t('tie') : t('lose');
     text = (r.won ? '<span class="stars" aria-label="' + t('starsAria', r.got) + '">' + starHtml(r.got) + '</span><br>' : '') +
       '<strong class="you">' + t('you', r.a) + '</strong> · <strong class="them">' + t('rivals', r.b) + '</strong>' +
-      (r.won && r.got < 3 ? '<br>' + t('threeStars') : '');
+      (r.won && r.got < 3 ? '<br>' + t('threeStars') : '') + '<br>' + t('roundCoins', r.coins);
     tip = r.won ? (r.lastLevel ? t('beatAll', LEVELS.length) : t('next', lvName(level), lvTip(level))) : t('loseTip', ct.word);
     go = r.won ? (r.lastLevel ? t('playLevel', 1) : t('level', level + 1)) : t('tryAgain');
   } else {
-    title = t('introTitle'); text = t('introText', ct.name, ct.word); tip = t('introTip');
+    title = t('introTitle'); text = t('introText', ct.name, ct.word); tip = tutDone ? '' : t('introTip');
     go = !tutDone ? t('startTut') : next > 1 ? t('playLevel', next) : t('play');
   }
   $('cardTitle').textContent = title;
@@ -2096,7 +2569,8 @@ function start() {
   tut = null; $('coach').hidden = true;
   setup(+$('go').dataset.next || 1);
   $('card').hidden = true;
-  state = 'play';
+  panel = null; refreshPanel();
+  setState('play');
   beep(440, 0.1);
   if (!L.classic) startMusic();
 }
@@ -2104,11 +2578,11 @@ function start() {
 /* Switching modes redraws the scene behind the card. */
 function setMode(m) {
   if (m === mode && cardMode === 'intro') return;
-  mode = m === 'classic' ? 'classic' : 'adv';
+  mode = m === 'classic' || m === 'daily' ? m : 'adv';
   try { localStorage.setItem('inkchomp.mode', mode); } catch (e) {}
   document.body.classList.toggle('classic', mode === 'classic');
   cardMode = 'intro'; result = null;
-  $('go').dataset.next = mode === 'classic' ? 1 : Math.min(best, LEVELS.length);
+  $('go').dataset.next = mode === 'adv' ? Math.min(best, LEVELS.length) : 1;
   backdrop();
   applyHero(hero);
   beep(660, 0.08, 'triangle', 0.05);
@@ -2155,7 +2629,7 @@ function startTutorial() {
   tut.base = counts[1];
   $('card').hidden = true;
   $('coach').hidden = false;
-  state = 'play';
+  setState('play');
   renderCoach();
   beep(440, 0.1);
   startMusic();
@@ -2204,7 +2678,7 @@ function endTutorial(mode) {
   tut = null;
   tutDone = true;
   try { localStorage.setItem('inkchomp.tut', '1'); } catch (e) {}
-  state = 'over';
+  setState('over');
   stopMusic();
   $('coach').hidden = true;
   cardMode = mode;
@@ -2212,6 +2686,819 @@ function endTutorial(mode) {
   renderCard();
   $('card').hidden = false;
   $('go').focus();
+  if (mode === 'tut' && !P.gift) { P.gift = true; addCoins(100); showReward({ coins: 100, gift: true, title: t('tutGift') }, null); }
+}
+
+/* ================= the meta game: coins, check-in, tasks, wheel, shop, trophies, pause ================= */
+/* Runs the same on the web page and inside WeChat; IN_WX is true in the mini-game, where
+   the WeChat interface layer paints panels and toasts instead of the HTML here. */
+const IN_WX = typeof env !== 'undefined';
+const today = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); };
+/* Runs fn with Math.random swapped for a seeded generator, so the daily map is the same all day. */
+function withSeed(s, fn) { const R = Math.random; Math.random = mul(s); try { fn(); } finally { Math.random = R; } }
+
+/* The player's save: coins, what they own, settings, running totals and today's progress. */
+const P = (() => {
+  let p = {};
+  try { p = JSON.parse(localStorage.getItem('inkchomp.profile') || '{}') || {}; } catch (e) {}
+  const def = {
+    coins: 0, earned: 0, chars: ['glob', 'momo', 'luna', 'pip', 'berry'], hats: [], hat: '', gift: false,
+    set: { sfx: true, music: true, vibe: true },
+    stats: { rounds: 0, wins: 0, chomps: 0, bottles: 0, dashes: 0, dailies: 0, signMax: 0 },
+    sign: { last: -9, streak: 0 }, wheel: { last: -9 }, tasks: { day: -9 }, ach: {}, achSeen: {},
+    daily: { day: -9, best: 0, done: false }
+  };
+  for (const k in def) if (!(k in p) || typeof p[k] !== typeof def[k] || Array.isArray(p[k]) !== Array.isArray(def[k])) p[k] = def[k];
+  for (const k in def.set) if (typeof p.set[k] !== 'boolean') p.set[k] = def.set[k];
+  for (const k in def.stats) if (typeof p.stats[k] !== 'number') p.stats[k] = 0;
+  return p;
+})();
+function save() { try { localStorage.setItem('inkchomp.profile', JSON.stringify(P)); } catch (e) {} }
+muted = !P.set.sfx;
+if (!P.chars.includes(hero.id)) hero = CHARS[0];
+const owns = c => P.chars.includes(c.id);
+
+/* Shake the phone a little on big moments. */
+function buzz(heavy) { if (!P.set.vibe) return; try { if (navigator.vibrate) navigator.vibrate(heavy ? 35 : 12); } catch (e) {} }
+
+/* What happened this round, tallied when it ends. */
+let run = { chomps: 0, bottles: 0, dashes: 0 };
+
+/* ---- coins ---- */
+let shownCoins = P.coins, coinBump = 0;
+const fmtN = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+function addCoins(n) { if (!(n > 0)) return; P.coins += n; P.earned += n; coinBump = 1; save(); }
+function spend(n) {
+  if (P.coins < n) { toast(t('notEnough'), 'coin'); beep(200, 0.15, 'square', 0.04); return false; }
+  P.coins -= n; shownCoins = P.coins; save(); renderCoins();
+  return true;
+}
+
+/* ---- toasts: little pills that slide in at the top ---- */
+const toasts = [];
+function toast(text, icon) {
+  toasts.push({ text, icon: icon || 'star', at: Date.now() });
+  while (toasts.length > 3) toasts.shift();
+  renderToasts();
+}
+
+/* ---- daily tasks: three a day from this pool [goal, coins, icon] ---- */
+const TASKS = { chomp: [8, 50, 'chomp'], bottle: [6, 40, 'bottle'], dash: [20, 40, 'dash'], win: [2, 60, 'flag'],
+  paint: [50, 50, 'paint'], classic: [2, 40, 'map'], daily: [1, 60, 'calendar'], star: [5, 50, 'star'], rounds: [4, 40, 'heart'] };
+const TASK_BONUS = 100;
+function dailyTasks() {
+  const d = today();
+  if (P.tasks.day !== d) {
+    const R = mul(d * 7919 + 13), ids = Object.keys(TASKS);
+    for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+    P.tasks = { day: d, ids: ids.slice(0, 3), prog: {}, got: {}, bonus: false };
+    save();
+  }
+  return P.tasks;
+}
+const taskName = id => t('tasks')[id](TASKS[id][0]);
+function taskBump(id, n, keepMax) {
+  const ts = dailyTasks();
+  if (!ts.ids.includes(id) || !n) return;
+  const was = ts.prog[id] || 0, goal = TASKS[id][0];
+  ts.prog[id] = keepMax ? Math.max(was, n) : was + n;
+  if (was < goal && ts.prog[id] >= goal) toast(t('toastTask', taskName(id)), TASKS[id][2]);
+}
+function claimTask(id) {
+  const ts = dailyTasks();
+  if (ts.got[id] || (ts.prog[id] || 0) < TASKS[id][0]) return;
+  ts.got[id] = true; addCoins(TASKS[id][1]); save();
+  showReward({ coins: TASKS[id][1] }, 'tasks');
+}
+function claimBonus() {
+  const ts = dailyTasks();
+  if (ts.bonus || !ts.ids.every(id => ts.got[id])) return;
+  ts.bonus = true; addCoins(TASK_BONUS); save();
+  showReward({ coins: TASK_BONUS, gift: true }, 'tasks');
+}
+
+/* ---- trophies: [id, icon, value, goal, coins] ---- */
+const starTotal = () => stars.reduce((a, n) => a + (n || 0), 0);
+const ACH = [
+  ['first', 'heart', () => P.stats.rounds, 1, 50],
+  ['win5', 'flag', () => P.stats.wins, 5, 100],
+  ['win30', 'flag', () => P.stats.wins, 30, 300],
+  ['chomp50', 'chomp', () => P.stats.chomps, 50, 150],
+  ['chomp300', 'chomp', () => P.stats.chomps, 300, 400],
+  ['bottle50', 'bottle', () => P.stats.bottles, 50, 150],
+  ['dash200', 'dash', () => P.stats.dashes, 200, 150],
+  ['stars30', 'star', starTotal, 30, 200],
+  ['stars60', 'star', starTotal, 60, 500],
+  ['lv10', 'map', () => best - 1, 10, 200],
+  ['lv20', 'trophy', () => best - 1, 20, 500],
+  ['classic8', 'map', () => cBest, 8, 200],
+  ['sign7', 'calendar', () => P.stats.signMax, 7, 200],
+  ['daily5', 'calendar', () => P.stats.dailies, 5, 200],
+  ['hats3', 'hat', () => P.hats.length, 3, 150],
+  ['rich', 'coin', () => P.earned, 3000, 300]
+];
+const achName = id => t('ach')[id];
+function achCheck(quiet) {
+  for (const [id, icon, val, goal] of ACH) {
+    if (!P.achSeen[id] && val() >= goal) { P.achSeen[id] = true; if (!quiet) toast(t('toastAch', achName(id)[0]), icon); }
+  }
+  save();
+}
+function claimAch(id) {
+  const a = ACH.find(x => x[0] === id);
+  if (!a || P.ach[id] || a[2]() < a[3]) return;
+  P.ach[id] = true; addCoins(a[4]); save();
+  showReward({ coins: a[4] }, 'ach');
+}
+
+/* ---- daily check-in: a seven-day cycle ---- */
+const SIGN = [30, 40, 50, 60, 80, 100, 200];
+function signState() {
+  const d = today(), can = P.sign.last !== d;
+  const streak = can ? (P.sign.last === d - 1 ? P.sign.streak + 1 : 1) : P.sign.streak;
+  return { can, streak, idx: (streak - 1) % 7, shown: can ? streak - 1 : streak };
+}
+function doSign() {
+  const s = signState();
+  if (!s.can) return;
+  P.sign = { last: today(), streak: s.streak };
+  P.stats.signMax = Math.max(P.stats.signMax, s.streak);
+  addCoins(SIGN[s.idx]);
+  achCheck();
+  showReward({ coins: SIGN[s.idx], gift: s.idx === 6 }, null);
+}
+
+/* ---- lucky wheel: one free spin a day, more for coins. [prize, weight] ---- */
+const WHEEL = [[20, 20], [50, 12], [10, 20], [100, 8], [30, 18], [300, 3], [40, 15], ['hat', 4]];
+const WHEEL_COST = 80;
+const WHEEL_COL = ['#ffb3d1', '#ffe68f', '#a9dcff', '#cdb6ff', '#ffc9a6', '#b8f0d8', '#ffd1ec', '#d8ccff'];
+let spin = null, wheelAng = 0;
+const wheelFree = () => P.wheel.last !== today();
+function doSpin() {
+  if (spin) return;
+  const free = wheelFree();
+  if (!free && !spend(WHEEL_COST)) return;
+  if (free) { P.wheel.last = today(); save(); }
+  let roll = Math.random() * WHEEL.reduce((a, w) => a + w[1], 0), k = 0;
+  for (; k < WHEEL.length - 1; k++) { roll -= WHEEL[k][1]; if (roll < 0) break; }
+  const seg = 6.283 / WHEEL.length, base = wheelAng - (wheelAng % 6.283);
+  spin = { from: wheelAng, to: base + 6.283 * 6 + (6.283 - (k + 0.5) * seg) + (Math.random() - 0.5) * seg * 0.6, t: 0, dur: 3.8, k, seg: -1 };
+  beep(520, 0.08, 'triangle', 0.05);
+  refreshPanel();
+}
+function spinTick(dt) {
+  if (!spin) return;
+  spin.t += dt;
+  const u = Math.min(1, spin.t / spin.dur), e = 1 - Math.pow(1 - u, 3);
+  wheelAng = spin.from + (spin.to - spin.from) * e;
+  const sg = Math.floor(wheelAng / (6.283 / WHEEL.length));
+  if (sg !== spin.seg) { spin.seg = sg; beep(1100, 0.025, 'triangle', 0.03); }
+  if (u >= 1) {
+    const prize = WHEEL[spin.k][0];
+    spin = null;
+    if (prize === 'hat') {
+      const left = HATS.filter(h => !P.hats.includes(h[0]));
+      if (left.length) {
+        const h = left[rnd(left.length)][0];
+        P.hats.push(h); save(); achCheck();
+        showReward({ hat: h }, 'wheel');
+        return;
+      }
+      addCoins(150); showReward({ coins: 150 }, 'wheel');
+    } else { addCoins(prize); showReward({ coins: prize }, 'wheel'); }
+  }
+}
+function drawWheel(g, cx, cy, R) {
+  const n = WHEEL.length, seg = 6.283 / n;
+  g.save();
+  g.lineJoin = 'round';
+  /* rim with blinking bulbs */
+  g.fillStyle = '#ff8fc8'; g.strokeStyle = '#3b2a5c'; g.lineWidth = Math.max(2, R * 0.03);
+  g.beginPath(); g.arc(cx, cy, R, 0, 6.283); g.fill(); g.stroke();
+  for (let i = 0; i < 16; i++) {
+    const a = i * 6.283 / 16, on = (Math.floor(clockNow * (spin ? 10 : 3)) + i) % 2;
+    g.fillStyle = on ? '#fff7b0' : '#ffd84a';
+    g.beginPath(); g.arc(cx + Math.cos(a) * R * 0.92, cy + Math.sin(a) * R * 0.92, R * 0.035, 0, 6.283); g.fill();
+  }
+  const r = R * 0.84;
+  for (let k = 0; k < n; k++) {
+    const a0 = wheelAng + k * seg - Math.PI / 2;
+    g.fillStyle = WHEEL_COL[k % WHEEL_COL.length];
+    g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, r, a0, a0 + seg); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = Math.max(1, R * 0.012); g.stroke();
+    g.save();
+    g.translate(cx, cy); g.rotate(a0 + seg / 2 + Math.PI / 2);
+    const p = WHEEL[k][0];
+    if (p === 'hat') drawIcon(g, 'gift', 0, -r * 0.66, r * 0.3);
+    else {
+      drawIcon(g, 'coin', 0, -r * 0.8, r * 0.18);
+      g.fillStyle = '#3b2a5c'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = '900 ' + Math.round(r * 0.15) + 'px "Nunito", "PingFang SC", sans-serif';
+      g.fillText(String(p), 0, -r * 0.58);
+    }
+    g.restore();
+  }
+  g.strokeStyle = '#3b2a5c'; g.lineWidth = Math.max(2, R * 0.025);
+  g.beginPath(); g.arc(cx, cy, r, 0, 6.283); g.stroke();
+  /* hub and pointer */
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(cx, cy, R * 0.17, 0, 6.283); g.fill(); g.stroke();
+  drawIcon(g, 'coin', cx, cy, R * 0.22);
+  g.fillStyle = '#ff4f7a';
+  g.beginPath(); g.moveTo(cx, cy - r + R * 0.14); g.lineTo(cx - R * 0.09, cy - R * 1.04); g.lineTo(cx + R * 0.09, cy - R * 1.04); g.closePath(); g.fill(); g.stroke();
+  g.restore();
+}
+
+/* ---- shop: friends and hats ---- */
+const HATS = [['party', 150], ['flower', 150], ['santa', 200], ['chef', 250], ['crown', 300], ['shades', 350], ['wizard', 450], ['halo', 600]];
+let shopTab = 'chars';
+function pickHero(c) {
+  applyHero(c);
+  beep(660, 0.08, 'triangle', 0.05);
+  refreshPanel();
+}
+function buyChar(c) {
+  if (owns(c)) { if (hero.id !== c.id) pickHero(c); return; }
+  if (!spend(c.price)) return;
+  P.chars.push(c.id); save();
+  renderChars(); applyHero(c); achCheck();
+  showReward({ char: c.id }, 'shop');
+}
+function buyHat(id, price) {
+  if (!id) { P.hat = ''; save(); refreshPanel(); return; }
+  if (P.hats.includes(id)) { P.hat = P.hat === id ? '' : id; save(); beep(660, 0.08, 'triangle', 0.05); refreshPanel(); return; }
+  if (!spend(price)) return;
+  P.hats.push(id); P.hat = id; save(); achCheck();
+  showReward({ hat: id }, 'shop');
+}
+
+/* ---- daily challenge: one seeded map a day, with a twist ---- */
+const DAILY_MODS = [
+  { id: 'party', theme: 'neon',     n: 3, h: 1, sp: 3.6, wd: 0.32, tank: 1.6, ink: 12, max: 4 },
+  { id: 'hunt',  theme: 'old',      n: 3, h: 9, sp: 3.3, wd: 0.30, tank: 4 },
+  { id: 'speed', theme: 'downtown', n: 3, h: 1, sp: 4.5, wd: 0.30, tank: 4.5, fast: 1.25 },
+  { id: 'warp',  theme: 'sewer',    n: 4, h: 1, sp: 3.7, wd: 0.30, tank: 4.5, warps: true },
+  { id: 'swarm', theme: 'harbor',   n: 4, h: 0, sp: 3.0, wd: 0.50, tank: 4 },
+  { id: 'frost', theme: 'snow',     n: 4, h: 2, sp: 3.8, wd: 0.28, tank: 3.2, only: ['freeze', 'bomb'] }
+];
+const dailyMod = () => DAILY_MODS[today() % DAILY_MODS.length];
+const dailyLevel = () => Object.assign({ daily: true, seed: today() * 104729 + 7 }, dailyMod());
+const modText = () => t('mods')[dailyMod().id];
+function dailyState() { if (P.daily.day !== today()) P.daily = { day: today(), best: 0, done: false }; return P.daily; }
+
+/* ---- the end of every round feeds the totals, tasks and trophies ---- */
+function endRound(won, a, got) {
+  const S = P.stats;
+  S.rounds++; if (won) S.wins++;
+  S.chomps += run.chomps; S.bottles += run.bottles; S.dashes += run.dashes;
+  taskBump('rounds', 1); taskBump('chomp', run.chomps); taskBump('bottle', run.bottles); taskBump('dash', run.dashes);
+  if (won) taskBump('win', 1);
+  taskBump('paint', a, true);
+  if (L.classic) taskBump('classic', 1);
+  if (L.daily) taskBump('daily', 1);
+  taskBump('star', got);
+  save();
+  achCheck();
+  refreshDots();
+}
+
+/* ---- pausing ---- */
+function setState(s) {
+  state = s;
+  document.body.classList.toggle('playing', s === 'play' || s === 'pause');
+}
+function pauseGame() {
+  if (state !== 'play') return;
+  setState('pause'); stopMusic();
+  openPanel('pause');
+}
+function resumeGame() {
+  panel = null; refreshPanel();
+  if (state !== 'pause') return;
+  setState('play');
+  if (!L.classic) startMusic();
+}
+function restartGame() {
+  panel = null; refreshPanel();
+  if (tut) { startTutorial(); return; }
+  $('go').dataset.next = level || 1;
+  start();
+}
+function goHome() {
+  panel = null; refreshPanel();
+  if (tut) { endTutorial('intro'); return; }
+  setState('over'); stopMusic();
+  cardMode = 'intro'; result = null;
+  $('go').dataset.next = mode === 'adv' ? Math.min(best, LEVELS.length) : 1;
+  backdrop();
+  renderCard();
+  $('card').hidden = false;
+}
+function setOpt(k) {
+  P.set[k] = !P.set[k];
+  muted = !P.set.sfx;
+  if (master) master.gain.value = P.set.music ? 0.6 : 0;
+  save();
+  if (k === 'vibe') buzz(true);
+  beep(660, 0.06, 'triangle', 0.05);
+  refreshPanel();
+}
+
+/* ---- panels: one at a time, described as data so both the web page and WeChat can draw them ---- */
+let panel = null, panelBack = null, panelVer = 0, reward = null;
+function openPanel(id, arg) {
+  if (id === 'shop' && arg) shopTab = arg;
+  panel = id; panelBack = null;
+  beep(760, 0.05, 'triangle', 0.04);
+  refreshPanel();
+}
+function closePanel() {
+  if (spin) return;
+  if (panel === 'pause') { resumeGame(); return; }
+  if (panel === 'reward' && panelBack) { panel = panelBack; panelBack = null; }
+  else panel = null;
+  refreshPanel();
+}
+function showReward(r, back) {
+  reward = r; panel = 'reward'; panelBack = back;
+  beep(660, 0.1, 'triangle', 0.06); setTimeout(() => beep(880, 0.1, 'triangle', 0.06), 100); setTimeout(() => beep(1320, 0.22, 'triangle', 0.06), 200);
+  buzz(false);
+  refreshPanel();
+}
+function refreshPanel() { panelVer++; renderPanelDom(); refreshDots(); renderCoins(); }
+
+const btn = (label, style, onTap, extra) => Object.assign({ label, style, onTap }, extra || {});
+function panelView() {
+  if (panel === 'sign') {
+    const s = signState();
+    return { title: t('signTitle'), blocks: [
+      { k: 'text', html: t('signStreak', s.shown) },
+      { k: 'grid', cols: 4, h: 86, items: SIGN.map((n, i) => ({
+        top: t('signDay', i + 1), icon: { i: i === 6 ? 'gift' : 'coin' }, name: '+' + n,
+        state: i < s.idx || (!s.can && i === s.idx) ? 'done' : i === s.idx ? 'now' : 'idle',
+        onTap: i === s.idx && s.can ? doSign : null })) },
+      btn(s.can ? t('signClaim') : t('signDone'), s.can ? 'gold' : 'off', s.can ? doSign : null, { k: 'btn' })
+    ] };
+  }
+  if (panel === 'tasks') {
+    const ts = dailyTasks(), all = ts.ids.every(id => ts.got[id]);
+    const items = ts.ids.map(id => {
+      const [goal, coins, icon] = TASKS[id], p = Math.min(goal, ts.prog[id] || 0);
+      return { icon: { i: icon }, title: taskName(id), prog: [p, goal], coins,
+        btn: ts.got[id] ? btn(t('claimed'), 'done') : p >= goal ? btn(t('claim'), 'gold', () => claimTask(id)) : btn(t('todo'), 'soft', closePanel) };
+    });
+    const nGot = ts.ids.filter(id => ts.got[id]).length;
+    items.push({ icon: { i: 'gift' }, title: t('bonus'), sub: t('bonusSub'), prog: [nGot, 3], coins: TASK_BONUS,
+      btn: ts.bonus ? btn(t('claimed'), 'done') : all ? btn(t('claim'), 'gold', claimBonus) : btn(nGot + '/3', 'off') });
+    return { title: t('tasksTitle'), blocks: [{ k: 'rows', items }, { k: 'text', html: t('tasksNote'), small: true }] };
+  }
+  if (panel === 'wheel') {
+    const free = wheelFree();
+    return { title: t('wheelTitle'), coins: true, blocks: [
+      { k: 'wheel' },
+      spin ? btn(t('wheelBusy'), 'off', null, { k: 'btn' })
+        : free ? btn(t('wheelFree'), 'gold', doSpin, { k: 'btn' })
+        : btn(t('wheelPay', WHEEL_COST), 'go', doSpin, { k: 'btn', coin: true }),
+      { k: 'text', html: t('wheelNote'), small: true }
+    ] };
+  }
+  if (panel === 'shop') {
+    const tabs = { k: 'tabs', items: [['chars', t('tabChars')], ['hats', t('tabHats')]].map(([id, label]) => ({ label, sel: shopTab === id, onTap: () => { shopTab = id; refreshPanel(); } })) };
+    let items;
+    if (shopTab === 'chars') {
+      items = CHARS.map(c => {
+        const have = owns(c), using = hero.id === c.id;
+        return { icon: { c: c.id }, name: charText(c).name, state: using ? 'now' : 'idle',
+          foot: using ? btn(t('inUse'), 'off') : have ? btn(t('use'), 'go') : btn(String(c.price), 'gold', null, { coin: true }),
+          onTap: () => buyChar(c) };
+      });
+    } else {
+      items = [['', 0]].concat(HATS).map(([id, price]) => {
+        const have = !id || P.hats.includes(id), using = P.hat === id;
+        return { icon: { c: hero.id, hat: id }, name: id ? t('hats')[id] : t('noHat'), state: using ? 'now' : 'idle',
+          foot: using ? btn(t('inUse'), 'off') : have ? btn(t('use'), 'go') : btn(String(price), 'gold', null, { coin: true }),
+          onTap: () => buyHat(id, price) };
+      });
+    }
+    const blocks = [tabs, { k: 'grid', cols: 3, h: 124, items }];
+    if (shopTab === 'chars') blocks.push({ k: 'text', html: '<strong>' + charText(hero).name + '</strong> · ' + charText(hero).perk, small: true });
+    return { title: t('shopTitle'), coins: true, blocks };
+  }
+  if (panel === 'ach') {
+    const list = ACH.map(([id, icon, val, goal, coins]) => {
+      const v = Math.min(goal, Math.max(0, val())), [name, desc] = achName(id), done = v >= goal;
+      return { order: P.ach[id] ? 2 : done ? 0 : 1, icon: { i: icon }, title: name, sub: desc, prog: [v, goal], coins,
+        btn: P.ach[id] ? btn(t('claimed'), 'done') : done ? btn(t('claim'), 'gold', () => claimAch(id)) : null };
+    }).sort((a, b) => a.order - b.order);
+    const n = ACH.filter(a => P.ach[a[0]]).length;
+    const S = P.stats;
+    return { title: t('achTitle'), blocks: [{ k: 'text', html: t('stats', S.rounds, S.wins, S.chomps) + '<br>' + t('achNote', n, ACH.length) }, { k: 'rows', items: list }] };
+  }
+  if (panel === 'settings' || panel === 'pause') {
+    const toggles = { k: 'toggles', items: [['sfx', t('setSfx')], ['music', t('setMusic')], ['vibe', t('setVibe')]].map(([id, label]) => ({ label, on: P.set[id], onTap: () => setOpt(id) })) };
+    if (panel === 'pause') return { title: t('pauseTitle'), blocks: [
+      btn(t('resume'), 'go', resumeGame, { k: 'btn' }),
+      btn(t('restart'), 'soft', restartGame, { k: 'btn' }),
+      btn(t('home'), 'soft', goHome, { k: 'btn' }),
+      toggles
+    ] };
+    return { title: t('setTitle'), blocks: [
+      { k: 'label', text: t('setLang') },
+      { k: 'pills', items: [['en', 'English'], ['hant', '繁體中文'], ['hans', '简体中文']].map(([id, label]) => ({ label, sel: lang === id, onTap: () => { applyLang(id); refreshPanel(); } })) },
+      toggles,
+      btn(t('setTut'), 'soft', () => { panel = null; refreshPanel(); if (mode !== 'adv') setMode('adv'); startTutorial(); }, { k: 'btn' }),
+      IN_WX && env.share ? btn(t('share'), 'soft', () => env.share(), { k: 'btn' }) : null,
+      { k: 'text', html: 'v1.3', small: true }
+    ].filter(Boolean) };
+  }
+  if (panel === 'reward' && reward) {
+    const r = reward;
+    let icon, text;
+    if (r.hat) { icon = { c: hero.id, hat: r.hat }; text = t('newHat', t('hats')[r.hat]); }
+    else if (r.char) { icon = { c: r.char }; text = t('newChar', charText(CHARS.find(c => c.id === r.char)).name); }
+    else { icon = { i: r.gift ? 'gift' : 'coin' }; text = t('coinsGot', r.coins); }
+    return { title: r.title || t('rewardTitle'), blocks: [{ k: 'big', icon, text }, btn(t('rewardOk'), 'gold', closePanel, { k: 'btn' })] };
+  }
+  return null;
+}
+
+/* ---- the row of feature buttons on the start card, with red dots when something is waiting ---- */
+const ICONS = [['sign', 'calendar', 'icSign'], ['tasks', 'tasks', 'icTasks'], ['wheel', 'wheel', 'icWheel'], ['shop', 'bag', 'icShop'], ['ach', 'trophy', 'icAch']];
+function dotFor(id) {
+  if (id === 'sign') return signState().can;
+  if (id === 'wheel') return wheelFree();
+  if (id === 'tasks') {
+    const ts = dailyTasks();
+    return ts.ids.some(k => !ts.got[k] && (ts.prog[k] || 0) >= TASKS[k][0]) || (!ts.bonus && ts.ids.every(k => ts.got[k]));
+  }
+  if (id === 'ach') return ACH.some(a => !P.ach[a[0]] && a[2]() >= a[3]);
+  return false;
+}
+const iconLabels = [];
+function buildIcons() {
+  const row = $('icons');
+  row.textContent = '';
+  iconLabels.length = 0;
+  for (const [id, kind] of ICONS) {
+    const b = document.createElement('button'), s = document.createElement('span');
+    b.type = 'button'; b.dataset.id = id;
+    if (!IN_WX) b.appendChild(iconCanvas(kind, 34));
+    b.appendChild(s); iconLabels.push(s);
+    b.addEventListener('click', () => openPanel(id));
+    row.appendChild(b);
+  }
+}
+function labelIcons() {
+  [...$('icons').children].forEach((b, i) => { iconLabels[i].textContent = t(ICONS[i][2]); b.setAttribute('aria-label', t(ICONS[i][2])); });
+}
+function refreshDots() {
+  [...$('icons').children].forEach((b, i) => b.classList.toggle('dot', dotFor(ICONS[i][0])));
+}
+
+/* ---- icons, drawn on a canvas so they look the same everywhere ---- */
+function iconCanvas(kind, size) {
+  const c = document.createElement('canvas'), d = Math.min(3, window.devicePixelRatio || 1);
+  c.width = c.height = Math.round(size * d);
+  if (c.style) { c.style.width = c.style.height = size + 'px'; }
+  const g = c.getContext('2d');
+  g.scale(d, d);
+  drawIcon(g, kind, size / 2, size / 2, size);
+  return c;
+}
+function drawIcon(g, k, cx, cy, s) {
+  const r = s / 2, O = '#3b2a5c';
+  g.save();
+  g.translate(cx, cy);
+  g.lineJoin = 'round'; g.lineCap = 'round';
+  g.lineWidth = Math.max(1.2, s * 0.065);
+  g.strokeStyle = O;
+  const fillStroke = c => { g.fillStyle = c; g.fill(); g.stroke(); };
+  if (k === 'coin') {
+    g.beginPath(); g.arc(0, 0, r * 0.86, 0, 6.283); fillStroke('#ffc22e');
+    g.fillStyle = '#ffe48a'; g.beginPath(); g.arc(0, 0, r * 0.6, 0, 6.283); g.fill();
+    g.fillStyle = '#e8a300'; star(g, 0, r * 0.03, r * 0.42, 5, 0.45); g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.85)'; g.beginPath(); g.arc(-r * 0.36, -r * 0.4, r * 0.11, 0, 6.283); g.fill();
+  } else if (k === 'calendar') {
+    rr(g, -r * 0.8, -r * 0.66, r * 1.6, r * 1.46, r * 0.26); fillStroke('#fff');
+    g.save(); rr(g, -r * 0.8, -r * 0.66, r * 1.6, r * 1.46, r * 0.26); g.clip();
+    g.fillStyle = '#ff6b8a'; g.fillRect(-r, -r, r * 2, r * 0.66); g.restore();
+    rr(g, -r * 0.8, -r * 0.66, r * 1.6, r * 1.46, r * 0.26); g.stroke();
+    for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(sx * r * 0.42, -r * 0.86); g.lineTo(sx * r * 0.42, -r * 0.5); g.stroke(); }
+    g.fillStyle = '#ff6b8a'; heart(g, 0, r * 0.3, r * 0.38); g.fill();
+  } else if (k === 'tasks') {
+    rr(g, -r * 0.68, -r * 0.74, r * 1.36, r * 1.6, r * 0.2); fillStroke('#ffd7a6');
+    rr(g, -r * 0.5, -r * 0.5, r * 1.0, r * 1.2, r * 0.1); fillStroke('#fff');
+    rr(g, -r * 0.3, -r * 0.9, r * 0.6, r * 0.3, r * 0.12); fillStroke('#b89cff');
+    g.lineWidth = Math.max(1, s * 0.05);
+    for (let i = 0; i < 3; i++) {
+      const y = -r * 0.22 + i * r * 0.32;
+      g.strokeStyle = '#2fbf71'; g.beginPath(); g.moveTo(-r * 0.36, y); g.lineTo(-r * 0.26, y + r * 0.08); g.lineTo(-r * 0.12, y - r * 0.08); g.stroke();
+      g.strokeStyle = '#cdbfe9'; g.beginPath(); g.moveTo(0, y); g.lineTo(r * 0.36, y); g.stroke();
+    }
+  } else if (k === 'wheel') {
+    const cols = ['#ff8fc8', '#ffe14d', '#7fc4ff', '#b28cff', '#7fe0b0', '#ffb36b'];
+    for (let i = 0; i < 6; i++) { g.fillStyle = cols[i]; g.beginPath(); g.moveTo(0, r * 0.05); g.arc(0, r * 0.05, r * 0.78, i * 1.047 + 0.3, (i + 1) * 1.047 + 0.3); g.closePath(); g.fill(); }
+    g.beginPath(); g.arc(0, r * 0.05, r * 0.78, 0, 6.283); g.stroke();
+    g.beginPath(); g.arc(0, r * 0.05, r * 0.16, 0, 6.283); fillStroke('#fff');
+    g.beginPath(); g.moveTo(0, -r * 0.5); g.lineTo(-r * 0.2, -r * 0.92); g.lineTo(r * 0.2, -r * 0.92); g.closePath(); fillStroke('#ff4f7a');
+  } else if (k === 'bag') {
+    g.beginPath(); g.arc(0, -r * 0.3, r * 0.32, Math.PI, 0); g.stroke();
+    rr(g, -r * 0.7, -r * 0.36, r * 1.4, r * 1.16, r * 0.22); fillStroke('#ff8fc8');
+    g.fillStyle = '#fff'; heart(g, 0, r * 0.24, r * 0.32); g.fill();
+  } else if (k === 'trophy') {
+    g.beginPath(); g.moveTo(-r * 0.5, -r * 0.7); g.lineTo(r * 0.5, -r * 0.7); g.quadraticCurveTo(r * 0.5, r * 0.15, 0, r * 0.2); g.quadraticCurveTo(-r * 0.5, r * 0.15, -r * 0.5, -r * 0.7); g.closePath(); fillStroke('#ffc22e');
+    for (const sx of [-1, 1]) { g.beginPath(); g.arc(sx * r * 0.56, -r * 0.38, r * 0.2, sx > 0 ? -1.6 : 1.6 - 3.14, sx > 0 ? 1.6 : -1.6 - 3.14 + 6.28, false); g.stroke(); }
+    rr(g, -r * 0.12, r * 0.18, r * 0.24, r * 0.34, 0); fillStroke('#e8a300');
+    rr(g, -r * 0.46, r * 0.5, r * 0.92, r * 0.3, r * 0.08); fillStroke('#b89cff');
+    g.fillStyle = '#fff4b8'; star(g, 0, -r * 0.3, r * 0.2, 5, 0.45); g.fill();
+  } else if (k === 'gear') {
+    g.beginPath();
+    for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, rad = i % 2 ? r * 0.62 : r * 0.84; g.lineTo(Math.cos(a - 0.12) * rad, Math.sin(a - 0.12) * rad); g.lineTo(Math.cos(a + 0.12) * rad, Math.sin(a + 0.12) * rad); }
+    g.closePath(); fillStroke('#b89cff');
+    g.beginPath(); g.arc(0, 0, r * 0.26, 0, 6.283); fillStroke('#fff');
+  } else if (k === 'pause') {
+    for (const sx of [-1, 1]) { rr(g, sx * r * 0.3 - r * 0.15, -r * 0.55, r * 0.3, r * 1.1, r * 0.12); fillStroke('#fff'); }
+  } else if (k === 'gift') {
+    rr(g, -r * 0.72, -r * 0.2, r * 1.44, r * 1.0, r * 0.14); fillStroke('#ff6b8a');
+    rr(g, -r * 0.82, -r * 0.46, r * 1.64, r * 0.34, r * 0.1); fillStroke('#ff8fa8');
+    g.fillStyle = '#ffe14d'; g.fillRect(-r * 0.13, -r * 0.44, r * 0.26, r * 1.22);
+    for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(sx * r * 0.26, -r * 0.62, r * 0.26, r * 0.16, sx * -0.5, 0, 6.283); fillStroke('#ffe14d'); }
+  } else if (k === 'chomp') {
+    creature(g, 0, r * 0.08, r * 0.62, { body: '#18cfc0', lite: '#c4fff8', deep: '#0a8a82', acc: 'horns', gape: 0.08 });
+  } else if (k === 'bottle') {
+    rr(g, -r * 0.2, -r * 0.86, r * 0.4, r * 0.34, r * 0.08); fillStroke('#c98a5a');
+    g.beginPath(); g.moveTo(-r * 0.22, -r * 0.52); g.lineTo(r * 0.22, -r * 0.52); g.lineTo(r * 0.22, -r * 0.3);
+    g.quadraticCurveTo(r * 0.7, -r * 0.15, r * 0.66, r * 0.3); g.quadraticCurveTo(r * 0.6, r * 0.8, 0, r * 0.8);
+    g.quadraticCurveTo(-r * 0.6, r * 0.8, -r * 0.66, r * 0.3); g.quadraticCurveTo(-r * 0.7, -r * 0.15, -r * 0.22, -r * 0.3); g.closePath();
+    fillStroke(COL.you || '#ff8a1f');
+    g.fillStyle = 'rgba(255,255,255,0.7)'; g.beginPath(); g.ellipse(-r * 0.3, r * 0.1, r * 0.08, r * 0.2, 0.3, 0, 6.283); g.fill();
+  } else if (k === 'dash') {
+    g.strokeStyle = COL.you || '#ff8a1f'; g.lineWidth = Math.max(1.5, s * 0.08);
+    for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(-r * 0.9, -r * 0.4 + i * r * 0.4); g.lineTo(-r * 0.35, -r * 0.4 + i * r * 0.4); g.stroke(); }
+    g.strokeStyle = O; g.lineWidth = Math.max(1.2, s * 0.065);
+    g.beginPath(); g.arc(r * 0.22, 0, r * 0.56, 0, 6.283); fillStroke(COL.you || '#ff8a1f');
+    g.fillStyle = O; for (const sx of [-1, 1]) { g.beginPath(); g.arc(r * 0.3 + sx * r * 0.18, -r * 0.08, r * 0.07, 0, 6.283); g.fill(); }
+  } else if (k === 'paint') {
+    g.beginPath(); g.moveTo(0, -r * 0.85); g.quadraticCurveTo(r * 0.75, -r * 0.05, r * 0.62, r * 0.32);
+    g.quadraticCurveTo(r * 0.5, r * 0.85, 0, r * 0.85); g.quadraticCurveTo(-r * 0.5, r * 0.85, -r * 0.62, r * 0.32);
+    g.quadraticCurveTo(-r * 0.75, -r * 0.05, 0, -r * 0.85); g.closePath(); fillStroke(COL.you || '#ff8a1f');
+    g.fillStyle = 'rgba(255,255,255,0.75)'; g.beginPath(); g.ellipse(-r * 0.24, r * 0.2, r * 0.1, r * 0.2, 0.3, 0, 6.283); g.fill();
+  } else if (k === 'star') {
+    star(g, 0, r * 0.05, r * 0.86, 5, 0.48); fillStroke('#ffc22e');
+    g.fillStyle = 'rgba(255,255,255,0.7)'; g.beginPath(); g.arc(-r * 0.2, -r * 0.18, r * 0.1, 0, 6.283); g.fill();
+  } else if (k === 'flag') {
+    g.beginPath(); g.moveTo(-r * 0.5, r * 0.85); g.lineTo(-r * 0.5, -r * 0.8); g.stroke();
+    g.beginPath(); g.moveTo(-r * 0.5, -r * 0.78); g.quadraticCurveTo(0, -r * 1.0, r * 0.7, -r * 0.6); g.lineTo(r * 0.7, 0);
+    g.quadraticCurveTo(0, -r * 0.4, -r * 0.5, -r * 0.18); g.closePath(); fillStroke('#ff6b8a');
+    g.fillStyle = '#fff'; star(g, r * 0.1, -r * 0.4, r * 0.16, 5, 0.45); g.fill();
+  } else if (k === 'map') {
+    g.beginPath(); g.moveTo(-r * 0.85, -r * 0.55); g.lineTo(-r * 0.3, -r * 0.75); g.lineTo(r * 0.3, -r * 0.55); g.lineTo(r * 0.85, -r * 0.75);
+    g.lineTo(r * 0.85, r * 0.6); g.lineTo(r * 0.3, r * 0.8); g.lineTo(-r * 0.3, r * 0.6); g.lineTo(-r * 0.85, r * 0.8); g.closePath(); fillStroke('#b8f0d8');
+    g.beginPath(); g.moveTo(-r * 0.3, -r * 0.75); g.lineTo(-r * 0.3, r * 0.6); g.moveTo(r * 0.3, -r * 0.55); g.lineTo(r * 0.3, r * 0.8); g.stroke();
+    g.beginPath(); g.arc(r * 0.05, -r * 0.12, r * 0.26, 0, 6.283); fillStroke('#ff4f7a');
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(r * 0.05, -r * 0.12, r * 0.09, 0, 6.283); g.fill();
+  } else if (k === 'heart') {
+    heart(g, 0, r * 0.12, r * 0.86); fillStroke('#ff6b8a');
+    g.fillStyle = 'rgba(255,255,255,0.75)'; g.beginPath(); g.arc(-r * 0.36, -r * 0.18, r * 0.1, 0, 6.283); g.fill();
+  } else if (k === 'hat') {
+    g.save(); g.translate(0, r * 0.95); drawHat(g, r * 0.95, 'party'); g.restore();
+  } else if (k === 'lock') {
+    g.beginPath(); g.arc(0, -r * 0.2, r * 0.36, Math.PI, 0); g.stroke();
+    rr(g, -r * 0.56, -r * 0.2, r * 1.12, r * 0.9, r * 0.16); fillStroke('#ffc22e');
+  }
+  g.restore();
+}
+
+/* ---- hats, drawn on top of the head (face centre at 0, 0; radius r) ---- */
+function drawHat(g, r, h) {
+  if (!h) return;
+  g.save();
+  g.lineJoin = 'round'; g.lineCap = 'round';
+  g.lineWidth = Math.max(1, r * 0.08); g.strokeStyle = '#3b2a5c';
+  if (h === 'party') {
+    g.translate(r * 0.12, -r * 0.84); g.rotate(0.18);
+    g.beginPath(); g.moveTo(-r * 0.34, 0); g.lineTo(r * 0.34, 0); g.lineTo(0, -r * 0.8); g.closePath();
+    g.fillStyle = '#ff8fc8'; g.fill();
+    g.save(); g.clip(); g.fillStyle = '#ffe14d';
+    for (let i = 0; i < 3; i++) g.fillRect(-r, -r * 0.2 - i * r * 0.24, r * 2, r * 0.09);
+    g.restore(); g.stroke();
+    g.fillStyle = '#7fd4ff'; g.beginPath(); g.arc(0, -r * 0.82, r * 0.12, 0, 6.283); g.fill(); g.stroke();
+  } else if (h === 'flower') {
+    const x = r * 0.52, y = -r * 0.7;
+    g.fillStyle = '#ff9ec7';
+    for (let i = 0; i < 5; i++) { const a = i * 1.2566 - 1.57; g.beginPath(); g.arc(x + Math.cos(a) * r * 0.17, y + Math.sin(a) * r * 0.17, r * 0.14, 0, 6.283); g.fill(); g.stroke(); }
+    g.fillStyle = '#ffe14d'; g.beginPath(); g.arc(x, y, r * 0.12, 0, 6.283); g.fill(); g.stroke();
+  } else if (h === 'santa') {
+    g.fillStyle = '#ff4f64';
+    g.beginPath(); g.moveTo(-r * 0.62, -r * 0.82); g.quadraticCurveTo(-r * 0.15, -r * 1.75, r * 0.72, -r * 1.3);
+    g.quadraticCurveTo(r * 0.42, -r * 1.05, r * 0.62, -r * 0.82); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#fff';
+    rr(g, -r * 0.72, -r * 0.96, r * 1.44, r * 0.28, r * 0.14); g.fill(); g.stroke();
+    g.beginPath(); g.arc(r * 0.74, -r * 1.28, r * 0.15, 0, 6.283); g.fill(); g.stroke();
+  } else if (h === 'chef') {
+    g.fillStyle = '#fff';
+    for (const [dx, dy, rad] of [[-0.3, -1.3, 0.27], [0.3, -1.3, 0.27], [0, -1.46, 0.3]]) { g.beginPath(); g.arc(dx * r, dy * r, rad * r, 0, 6.283); g.fill(); g.stroke(); }
+    rr(g, -r * 0.44, -r * 1.16, r * 0.88, r * 0.34, r * 0.06); g.fill(); g.stroke();
+  } else if (h === 'crown') {
+    g.fillStyle = '#ffc22e';
+    g.beginPath(); g.moveTo(-r * 0.46, -r * 0.8); g.lineTo(-r * 0.52, -r * 1.3); g.lineTo(-r * 0.24, -r * 1.06); g.lineTo(0, -r * 1.42);
+    g.lineTo(r * 0.24, -r * 1.06); g.lineTo(r * 0.52, -r * 1.3); g.lineTo(r * 0.46, -r * 0.8); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#ff5c8a'; g.beginPath(); g.arc(0, -r * 0.95, r * 0.08, 0, 6.283); g.fill();
+    g.fillStyle = '#7fd4ff'; for (const sx of [-1, 1]) { g.beginPath(); g.arc(sx * r * 0.27, -r * 0.92, r * 0.06, 0, 6.283); g.fill(); }
+  } else if (h === 'shades') {
+    g.fillStyle = '#2b2140';
+    for (const sx of [-1, 1]) { rr(g, sx * r * 0.34 - r * 0.23, -r * 0.1, r * 0.46, r * 0.32, r * 0.13); g.fill(); }
+    g.strokeStyle = '#2b2140'; g.beginPath(); g.moveTo(-r * 0.12, -r * 0.02); g.lineTo(r * 0.12, -r * 0.02); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = Math.max(1, r * 0.05);
+    for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(sx * r * 0.34 - r * 0.12, -r * 0.02); g.lineTo(sx * r * 0.34 - r * 0.02, r * 0.1); g.stroke(); }
+  } else if (h === 'wizard') {
+    g.fillStyle = '#7a5cff';
+    g.beginPath(); g.ellipse(0, -r * 0.84, r * 0.78, r * 0.18, 0, 0, 6.283); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(-r * 0.42, -r * 0.9); g.quadraticCurveTo(-r * 0.1, -r * 1.5, r * 0.34, -r * 1.86);
+    g.quadraticCurveTo(r * 0.2, -r * 1.3, r * 0.42, -r * 0.9); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#ffe14d'; star(g, 0, -r * 1.18, r * 0.15, 5, 0.45); g.fill();
+  } else if (h === 'halo') {
+    g.strokeStyle = '#ffd84a'; g.lineWidth = Math.max(1.5, r * 0.13);
+    g.shadowColor = '#fff3a0'; g.shadowBlur = r * 0.6;
+    g.beginPath(); g.ellipse(0, -r * 1.3, r * 0.5, r * 0.14, 0, 0, 6.283); g.stroke();
+  }
+  g.restore();
+}
+
+/* Draws what a panel item shows: an icon, a friend, or a friend wearing a hat. */
+function drawSpec(g, spec, cx, cy, size) {
+  if (!spec) return;
+  if (spec.i) { drawIcon(g, spec.i, cx, cy, size); return; }
+  const c = CHARS.find(x => x.id === spec.c) || hero, r = size * 0.3;
+  creature(g, cx, cy + size * 0.16, r, { body: c.ink[0], lite: c.ink[1], deep: c.ink[2], isPlayer: true, gape: 0, acc: c.acc, hat: spec.hat || '' });
+}
+
+/* ================= web rendering of panels, toasts and the coin counter ================= */
+function renderCoins() {
+  if (IN_WX) return;
+  $('coinN').textContent = fmtN(shownCoins);
+  $('coins').setAttribute('aria-label', t('coinsAria', P.coins));
+}
+function renderToasts() {
+  if (IN_WX) return;
+  const box = $('toasts');
+  box.textContent = '';
+  for (const tt of toasts) {
+    const d = document.createElement('div');
+    d.className = 'toast';
+    d.append(iconCanvas(tt.icon, 22));
+    const s = document.createElement('span'); s.textContent = tt.text; d.append(s);
+    box.appendChild(d);
+  }
+}
+let wheelCanvas = null, shownPanel = null;
+function renderPanelDom() {
+  if (IN_WX) return;
+  const m = $('modal'), v = panel ? panelView() : null;
+  wheelCanvas = null;
+  if (!v) { m.hidden = true; shownPanel = null; return; }
+  m.hidden = false;
+  /* keyboard focus moves into a newly opened panel, so Enter cannot start a round behind it */
+  if (shownPanel !== panel) { shownPanel = panel; setTimeout(() => { try { $('pclose').focus({ preventScroll: true }); } catch (e) {} }, 0); }
+  $('ptitle').textContent = v.title;
+  $('pclose').setAttribute('aria-label', t('close'));
+  $('pcoins').hidden = !v.coins;
+  if (v.coins) { $('pcoins').textContent = ''; $('pcoins').append(iconCanvas('coin', 18), document.createTextNode(fmtN(P.coins))); }
+  const body = $('pbody'), keep = body.scrollTop;
+  body.textContent = '';
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const mkBtn = b => {
+    const e = el('button', 'pb ' + b.style);
+    e.type = 'button';
+    if (b.coin) e.append(iconCanvas('coin', 16));
+    e.append(document.createTextNode(b.label));
+    if (b.onTap) e.addEventListener('click', ev => { ev.stopPropagation(); b.onTap(); }); else e.disabled = true;
+    return e;
+  };
+  const specCanvas = (spec, size) => {
+    const c = document.createElement('canvas'), d = Math.min(3, window.devicePixelRatio || 1);
+    c.width = c.height = Math.round(size * d); c.style.width = c.style.height = size + 'px';
+    const g = c.getContext('2d'); g.scale(d, d); drawSpec(g, spec, size / 2, size / 2, size);
+    return c;
+  };
+  for (const b of v.blocks) {
+    if (b.k === 'text') { const p = el('p', 'ptext' + (b.small ? ' small' : '')); p.innerHTML = b.html; body.appendChild(p); }
+    else if (b.k === 'label') body.appendChild(el('p', 'plabel', b.text));
+    else if (b.k === 'btn') body.appendChild(mkBtn(b));
+    else if (b.k === 'big') {
+      const d = el('div', 'pbig');
+      d.append(specCanvas(b.icon, 110), el('b', '', b.text));
+      body.appendChild(d);
+    } else if (b.k === 'wheel') {
+      const c = document.createElement('canvas'), d = Math.min(3, window.devicePixelRatio || 1), size = 260;
+      c.className = 'pwheel'; c.width = c.height = size * d; c.style.width = c.style.height = size + 'px';
+      c.getContext('2d').scale(d, d);
+      wheelCanvas = c; drawWheelDom();
+      body.appendChild(c);
+    } else if (b.k === 'grid') {
+      const g = el('div', 'pgrid c' + b.cols);
+      for (const it of b.items) {
+        const e = el('button', 'tile ' + it.state);
+        e.type = 'button';
+        if (it.top) e.appendChild(el('small', '', it.top));
+        e.appendChild(specCanvas(it.icon, it.foot ? 64 : 34));
+        e.appendChild(el('b', '', it.name));
+        if (it.foot) {
+          const f = el('span', 'pb ' + it.foot.style);
+          if (it.foot.coin) f.append(iconCanvas('coin', 14));
+          f.append(document.createTextNode(it.foot.label));
+          e.appendChild(f);
+        }
+        if (it.state === 'done') e.appendChild(el('i', 'tick', '✓'));
+        if (it.onTap) e.addEventListener('click', it.onTap); else e.disabled = true;
+        g.appendChild(e);
+      }
+      body.appendChild(g);
+    } else if (b.k === 'rows') {
+      const list = el('div', 'prows');
+      for (const it of b.items) {
+        const r = el('div', 'prow');
+        r.appendChild(specCanvas(it.icon, 38));
+        const mid = el('div', 'pmid');
+        mid.appendChild(el('b', '', it.title));
+        if (it.sub) mid.appendChild(el('small', '', it.sub));
+        if (it.prog) {
+          const bar = el('div', 'pbar'), fill = el('i');
+          fill.style.width = Math.round(100 * it.prog[0] / it.prog[1]) + '%';
+          bar.append(fill, el('span', '', it.prog[0] + ' / ' + it.prog[1]));
+          mid.appendChild(bar);
+        }
+        r.appendChild(mid);
+        const side = el('div', 'pside');
+        if (it.coins) { const c = el('span', 'pcoin'); c.append(iconCanvas('coin', 14), document.createTextNode('+' + it.coins)); side.appendChild(c); }
+        if (it.btn) side.appendChild(mkBtn(it.btn));
+        r.appendChild(side);
+        list.appendChild(r);
+      }
+      body.appendChild(list);
+    } else if (b.k === 'tabs' || b.k === 'pills') {
+      const row = el('div', b.k === 'tabs' ? 'ptabs' : 'ppills');
+      for (const it of b.items) {
+        const e = el('button', '', it.label);
+        e.type = 'button'; e.setAttribute('aria-pressed', String(it.sel));
+        e.addEventListener('click', it.onTap);
+        row.appendChild(e);
+      }
+      body.appendChild(row);
+    } else if (b.k === 'toggles') {
+      for (const it of b.items) {
+        const e = el('button', 'ptoggle');
+        e.type = 'button'; e.setAttribute('role', 'switch'); e.setAttribute('aria-checked', String(it.on));
+        e.append(el('span', '', it.label), el('i'));
+        e.addEventListener('click', it.onTap);
+        body.appendChild(e);
+      }
+    }
+  }
+  body.scrollTop = keep;
+}
+function drawWheelDom() {
+  if (!wheelCanvas) return;
+  const g = wheelCanvas.getContext('2d'), s = parseFloat(wheelCanvas.style.width);
+  g.clearRect(0, 0, s, s);
+  drawWheel(g, s / 2, s / 2 + 6, s / 2 - 10);
+}
+
+/* Every frame: the lucky wheel, the coin counter rolling up, toasts timing out. */
+function metaTick(dt) {
+  spinTick(dt);
+  if (shownCoins !== P.coins) {
+    const d = P.coins - shownCoins;
+    shownCoins += d * Math.min(1, dt * 5) + Math.sign(d) * dt * 30;
+    if ((P.coins - shownCoins) * d <= 0 || Math.abs(P.coins - shownCoins) < 1) shownCoins = P.coins;
+    renderCoins();
+  }
+  if (coinBump > 0) {
+    coinBump = Math.max(0, coinBump - dt * 3);
+    if (!IN_WX) $('coins').style.transform = coinBump ? 'scale(' + (1 + 0.2 * Math.sin(coinBump * Math.PI)).toFixed(3) + ')' : '';
+  }
+  if (toasts.length && Date.now() - toasts[0].at > 2700) { toasts.shift(); renderToasts(); }
+  if (wheelCanvas && panel === 'wheel') drawWheelDom();
+}
+
+/* Start-up: icons on the scoreboard, the splash screen, then the daily check-in if it is waiting. */
+function bootMeta() {
+  if (!IN_WX) {
+    $('coinIc').appendChild(iconCanvas('coin', 26));
+    $('gear').appendChild(iconCanvas('gear', 24));
+    $('pause').appendChild(iconCanvas('pause', 18));
+    const c = $('splashHero'), g = c.getContext('2d');
+    g.scale(2, 2);
+    drawSpec(g, { c: hero.id, hat: P.hat }, 64, 64, 118);
+    $('sp1').textContent = t('title1'); $('sp2').textContent = t('title2');
+    $('spLoad').textContent = t('loading'); $('spHealth').textContent = t('health');
+    setTimeout(() => $('splash').classList.add('out'), calm ? 300 : 1200);
+    setTimeout(() => { $('splash').hidden = true; }, calm ? 800 : 1700);
+  }
+  refreshDots();
+  renderCoins();
+  setTimeout(() => {
+    if (tutDone && signState().can && !panel && state !== 'play' && state !== 'pause') openPanel('sign');
+  }, 1800);
 }
 
 /* ---------- language switching ---------- */
@@ -2220,16 +3507,19 @@ function applyLang(l) {
   try { localStorage.setItem('inkchomp.lang', lang); } catch (e) {}
   document.documentElement.lang = LANG_TAG[lang];
   $('t1').textContent = t('title1'); $('t2').textContent = t('title2');
-  $('mute').textContent = muted ? t('soundOff') : t('soundOn');
   $('dash').textContent = t('dash'); $('dash').setAttribute('aria-label', t('dash'));
   cv.setAttribute('aria-label', t('stageAria'));
   $('chars').setAttribute('aria-label', t('charsAria'));
   $('levels').setAttribute('aria-label', t('levelsAria'));
-  $('langs').setAttribute('aria-label', t('langAria'));
   $('modes').setAttribute('aria-label', t('modesAria'));
   $('mAdv').textContent = t('modeAdv'); $('mAdvSub').textContent = t('modeAdvSub');
   $('mCl').textContent = t('modeClassic'); $('mClSub').textContent = t('modeClassicSub');
-  document.querySelectorAll('#langs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+  $('mDay').textContent = t('modeDaily'); $('mDaySub').textContent = t('modeDailySub');
+  $('gear').setAttribute('aria-label', t('settings')); $('pause').setAttribute('aria-label', t('pause'));
+  $('pclose').setAttribute('aria-label', t('close'));
+  labelIcons();
+  renderCoins();
+  if (panel) refreshPanel();
   renderChars();
   applyHero(hero);
   if (player) hud(true);
@@ -2250,6 +3540,7 @@ function frame(ms) {
   const dt = Math.min(0.05, (ms - last) / 1000 || 0);
   last = ms; clockNow += dt;
   if (state === 'play') { update(dt); if (state === 'play') hud(); }
+  metaTick(dt);
   fx(dt);
   draw();
   requestAnimationFrame(frame);
@@ -2259,6 +3550,11 @@ function frame(ms) {
 const KEYS = { ArrowUp: [0,-1], ArrowDown: [0,1], ArrowLeft: [-1,0], ArrowRight: [1,0],
                w: [0,-1], s: [0,1], a: [-1,0], d: [1,0] };
 addEventListener('keydown', e => {
+  if (e.key === 'Escape' || ((e.key === 'p' || e.key === 'P') && (state === 'play' || panel === 'pause'))) {
+    if (panel) closePanel(); else pauseGame();
+    return;
+  }
+  if (panel) return;
   const k = KEYS[e.key] || KEYS[e.key.toLowerCase()];
   if (k) { e.preventDefault(); steer(k[0], k[1]); }
   else if ((e.key === ' ' || e.key === 'Shift') && state === 'play') { e.preventDefault(); dash(); }
@@ -2288,12 +3584,11 @@ $('tutBtn').addEventListener('click', () => {
   start();
 });
 $('coachSkip').addEventListener('click', () => endTutorial('intro'));
-document.querySelectorAll('#langs button').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
-$('mute').addEventListener('click', () => {
-  muted = !muted;
-  $('mute').textContent = muted ? t('soundOff') : t('soundOn');
-  if (master) master.gain.value = muted ? 0 : 0.6;
-});
+$('coins').addEventListener('click', () => openPanel('shop'));
+$('gear').addEventListener('click', () => openPanel('settings'));
+$('pause').addEventListener('click', pauseGame);
+$('pclose').addEventListener('click', closePanel);
+$('modal').addEventListener('click', e => { if (e.target === $('modal')) closePanel(); });
 addEventListener('resize', resize);
 
 /* Boot: show a half-painted block behind the title card. */
@@ -2301,7 +3596,11 @@ const startAt = Math.min(best, LEVELS.length);
 $('go').dataset.next = mode === 'classic' ? 1 : startAt;
 document.body.classList.toggle('classic', mode === 'classic');
 backdrop();
+buildIcons();
+achCheck(true);
 applyLang(lang);
+setState('menu');
+bootMeta();
 requestAnimationFrame(frame);
 })();
 </script>

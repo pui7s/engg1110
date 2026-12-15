@@ -115,17 +115,14 @@ function gameCanvasStub() {
   const stage = document.getElementById('stage');
   stage.clientWidth = LAYOUT.stage.w;
   stage.clientHeight = LAYOUT.stage.h;
-  const langs = document.getElementById('langs');
-  for (const [k, label] of [['en', 'English'], ['hant', '繁體中文'], ['hans', '简体中文']]) {
-    const b = new El('button'); b.dataset.lang = k; b.textContent = label; langs.appendChild(b);
-  }
   const modes = document.getElementById('modes');
-  for (const k of ['adv', 'classic']) { const b = new El('button'); b.dataset.mode = k; modes.appendChild(b); }
+  for (const k of ['adv', 'daily', 'classic']) { const b = new El('button'); b.dataset.mode = k; modes.appendChild(b); }
   document.getElementById('coach').hidden = true;
+  document.getElementById('modal').hidden = true;
 })();
 
 const window = { devicePixelRatio: env.dpr, AudioContext: env.AudioContext };
-const navigator = { language: env.language, languages: [env.language] };
+const navigator = { language: env.language, languages: [env.language], vibrate: ms => env.vibrate(ms) };
 const localStorage = env.storage;
 const matchMedia = () => ({ matches: false, addEventListener() {}, addListener() {} });
 const getComputedStyle = () => ({
