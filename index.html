@@ -3,75 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- app:head -->
 <title>桃花源耕讀</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="桃花源耕讀：水墨風的種田遊戲。玩家從一塊荒地開始，用農具在畫裏鋤地、播種、澆水、拔草、捉蟲、收成，看天象猜天氣，砍柴釣魚，蓋起茅屋與桃花亭。An ink-wash Peach Blossom Spring farming game: tap and drag tools on the field, read sky signs to forecast weather, play small wood, stone and fishing games, and build a homestead.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&text=%E6%A1%83%E8%8A%B1%E6%BA%90&display=swap">
-<!-- app:head-end -->
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<!-- app:body -->
 <div id="app">
   <header class="hud">
-    <div class="date">
-      <div class="term" id="hTerm">驚蟄</div>
-      <div class="sub"><span id="hHou">初候 · 桃始華</span><span id="hYear">第一年 · 春</span></div>
+    <div class="date"><canvas id="hRing" width="120" height="120" aria-hidden="true"></canvas><div><b id="hTerm">驚蟄</b><small id="hHou"></small></div><img id="hWx" width="44" height="44" alt=""></div>
+    <div class="res">
+      <span id="r-coins" title="錢"><img alt="錢" width="30" height="30"><b>0</b></span><span id="r-food" title="糧"><img alt="糧" width="30" height="30"><b>0</b></span><span id="r-wood" title="木"><img alt="木" width="30" height="30"><b>0</b></span><span id="r-stone" title="石"><img alt="石" width="30" height="30"><b>0</b></span><span id="r-fert" title="肥"><img alt="肥" width="30" height="30"><b>0</b></span>
     </div>
-    <div class="wx"><span class="glyph" id="hWxG">晴</span><span id="hWx">晴 · 天涼</span></div>
-    <ul class="res" aria-label="家當">
-      <li><b>錢</b><span id="rCoins">0</span></li>
-      <li><b>糧</b><span id="rFood">0</span></li>
-      <li><b>木</b><span id="rWood">0</span></li>
-      <li><b>石</b><span id="rStone">0</span></li>
-      <li><b>肥</b><span id="rFert">0</span></li>
-    </ul>
-    <div class="vigor"><b>體力</b><span class="pips" id="hPips" role="img" aria-label="體力"></span></div>
-    <button class="rank" id="hRank" type="button" data-act="book" title="翻開農書">
-      <span id="hRankName">初來客</span><span class="rank-bar"><i id="hRankBar"></i></span>
-    </button>
+    <div class="me">
+      <button type="button" id="bookBtn" aria-label="農書"><img alt="" width="40" height="40"><span><small id="hRank"></small><i class="grow"><i id="hBar"></i></i></span></button>
+      <button type="button" id="muteBtn" aria-label="聲音"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="wave" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="slash" d="M17 9l5 6M22 9l-5 6"/></svg></button>
+    </div>
   </header>
-
-  <p class="hint" id="hint" aria-live="polite"></p>
-
-  <main class="stage" id="stage">
-    <canvas id="scene" aria-hidden="true"></canvas>
-    <div class="title-art" aria-hidden="true">
-      <span class="t-main">桃花源</span>
-      <span class="t-side"><span class="t-sub">耕讀歲月</span><span class="seal">歸田</span></span>
-    </div>
-    <div class="plots" id="plots" aria-label="田地"></div>
-    <div class="pop" id="pop" hidden></div>
-    <button class="sticky" id="sticky" type="button" hidden></button>
-    <div class="toasts" id="toasts" aria-live="polite"></div>
-    <div class="veil" id="veil" aria-hidden="true"><div class="veil-in"><div class="veil-term" id="vTerm"></div><div class="veil-hou" id="vHou"></div></div></div>
+  <main id="stage">
+    <canvas id="scene" role="img" aria-label="桃花源：遠山、溪流、桃林與十二塊田"></canvas>
+    <div id="plots"></div>
+    <div id="hots"></div>
+    <button type="button" id="marker" aria-label="敲打，把它蓋起來" hidden></button>
+    <div id="tip" hidden></div>
   </main>
-
-  <nav class="dock" aria-label="行事">
-    <div class="tools">
-      <button class="tool" type="button" data-act="sky"><span class="g">天</span><span class="l">觀天</span><i class="dot" id="dotSky" hidden></i></button>
-      <button class="tool" type="button" data-act="ask"><span class="g">問</span><span class="l">請教</span><i class="dot" id="dotAsk" hidden></i></button>
-      <button class="tool" type="button" data-act="wood"><span class="g">柴</span><span class="l">砍柴 <small>2</small></span></button>
-      <button class="tool" type="button" data-act="stone"><span class="g">石</span><span class="l">採石 <small>2</small></span></button>
-      <button class="tool" type="button" data-act="fish"><span class="g">漁</span><span class="l">垂釣 <small>2</small></span></button>
-      <button class="tool" type="button" data-act="market"><span class="g">市</span><span class="l">市集</span></button>
-      <button class="tool" type="button" data-act="build"><span class="g">築</span><span class="l">營造</span><i class="dot" id="dotBuild" hidden></i></button>
-      <button class="tool" type="button" data-act="book"><span class="g">書</span><span class="l">農書</span></button>
-    </div>
-    <button class="rest" id="rest" type="button" data-act="rest"><span>歇息</span><small>到下一候</small></button>
-  </nav>
+  <div id="tray" hidden></div>
+  <footer class="dock">
+    <div id="tools" role="toolbar" aria-label="農具"></div>
+    <button type="button" id="buildBtn"><img alt="" width="46" height="46"><span>蓋房</span></button>
+    <button type="button" id="rest"><span id="hPips" role="img"></span><b>歇息</b></button>
+  </footer>
 </div>
-
-<div class="sheet" id="sheet" hidden>
-  <div class="sheet-card" id="sheetCard" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1">
-    <header class="sheet-head"><h2 id="sheetTitle"></h2><button class="x" type="button" id="sheetX" aria-label="關閉">✕</button></header>
-    <div class="sheet-body" id="sheetBody"></div>
-  </div>
-</div>
-<!-- app:body-end -->
+<div id="sheet" hidden><section role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><header><h2 id="sheetTitle"></h2><button type="button" id="sheetX" aria-label="關閉">×</button></header><div id="sheetBody"></div></section></div>
+<div id="over" hidden></div>
+<div id="veil" aria-live="polite"><div><canvas id="vRing" width="360" height="360" aria-hidden="true"></canvas><img id="vWx" width="72" height="72" alt=""><b id="vTerm"></b><span id="vHou"></span></div></div>
+<div id="hand" hidden><svg viewBox="0 0 48 48" width="52" height="52" aria-hidden="true"><path d="M17 4c3 0 4.500 2 4.500 4.500V20l3-.6c2.500-.5 4 .6 4.500 2.200 2-.7 4 .2 4.600 2 2.200-.6 4.400.8 4.400 3.400 0 8-1.500 17-11 17-7 0-9-3-12.500-9l-4.200-7.200c-1.200-2.200-.2-4 1.300-4.800 1.600-.8 3.200-.2 4.200 1.200L12.500 27V8.500C12.500 6 14 4 17 4z" fill="#fbf6e8" stroke="#1f1c18" stroke-width="2.400" stroke-linejoin="round"/></svg><span></span></div>
+<canvas id="fx" aria-hidden="true"></canvas>
 <script src="js/data.js"></script>
 <script src="js/ink.js"></script>
+<script src="js/art.js"></script>
+<script src="js/fx.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>
