@@ -108,7 +108,14 @@ const Scene = (() => {
     g.site.boat = [rb.x - rb.w * .08, H * .755];
     g.orchard = [.075, .24, .465, .625, .7, .01].map((f, i) => [mx(f) + (i === 5 ? U * 2 : 0), fy - U * (i % 2 ? 9.5 : 8.2)]);
     g.home = [mx(.25), fy - U * .2];
-    g.spots = { hill: [W * .04, g.hz + H * .11], river: [g.site.boat[0] - rb.w * .55, g.site.boat[1] + U], home: g.home };
+    g.spots = { hill: [W * .04, g.hz + H * .11], river: [g.site.boat[0] - rb.w * .55, g.site.boat[1] + U], home: g.home, rock: [W * .012 + U * 11, H - U * 1.5] };
+    g.elder = narrow ? [W * .56, g.hz + H * .115] : [W * .43, g.hz + H * .105];
+    g.stall = narrow ? [W * .34, g.hz + H * .085] : [W * .56, g.hz + H * .1];
+    g.site.fence = [g.quad[0][0] - U, g.fTop + (g.fBot - g.fTop) * .3]; g.site.ditch = [g.quad[2][0] + U * 2, g.fBot - (g.fBot - g.fTop) * .3]; g.site.house = g.site.hut;
+    g.hot = {
+      sky: narrow ? [W * .72, H * .3] : [W * .62, H * .15], wood: [W * (narrow ? .1 : .07), g.hz - H * .02], stone: [W * .012 + U * 6, H - U * 8],
+      fish: [g.site.boat[0], g.site.boat[1] - U * 5], elder: [g.elder[0], g.elder[1] - U * 5], market: [g.stall[0], g.stall[1] - U * 5]
+    };
     return g;
   }
 
@@ -130,7 +137,7 @@ const Scene = (() => {
       const y = baseY - hf(x) * H, fade = Math.max(10, baseY - y + drop);
       const g = c.createLinearGradient(0, y, 0, y + fade);
       g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(.28, `rgba(${rgb},${a * .62})`); g.addColorStop(.7, `rgba(${rgb},${a * .16})`); g.addColorStop(1, `rgba(${rgb},0)`);
-      c.fillStyle = g; c.fillRect(x, y, step + .6, fade);
+      c.fillStyle = g; c.fillRect(x, y, step, fade);
     }
   }
   function ridgeLine(c, hf, baseY, r, rgb, a) {
@@ -337,6 +344,46 @@ const Scene = (() => {
     c.strokeStyle = `rgba(${INK},.45)`; c.lineWidth = .7; c.strokeRect(x - s * 2, y - s * 1.6, s * 4, s * 1.6);
   }
 
+
+  function elder(c, x, y, u) {
+    blob(c, x, y, u * 3.6, '40,36,30', .26, 1, .3);
+    c.lineCap = 'round'; c.strokeStyle = 'rgba(96,66,40,.95)'; c.lineWidth = Math.max(1, u * .42); line(c, x + u * 2.8, y + u * .2, x + u * 3.4, y - u * 10.5);
+    c.fillStyle = 'rgba(146,122,88,.97)'; c.beginPath(); c.moveTo(x - u * 2.4, y); c.quadraticCurveTo(x - u * 2.3, y - u * 5, x - u * 1.1, y - u * 7.2); c.lineTo(x + u * 1.1, y - u * 7.2); c.quadraticCurveTo(x + u * 2.3, y - u * 5, x + u * 2.4, y); c.closePath(); c.fill();
+    c.strokeStyle = `rgba(${INK},.7)`; c.lineWidth = Math.max(.7, u * .2); c.stroke();
+    c.strokeStyle = 'rgba(70,52,36,.8)'; line(c, x - u * 1.7, y - u * 4.2, x + u * 1.7, y - u * 4.2);
+    c.strokeStyle = 'rgba(146,122,88,1)'; c.lineWidth = u * .95; line(c, x + u * .9, y - u * 6.2, x + u * 3.1, y - u * 5.4);
+    c.fillStyle = 'rgba(222,188,156,1)'; c.beginPath(); c.arc(x, y - u * 8.3, u * 1.1, 0, TAU); c.fill();
+    c.fillStyle = 'rgba(250,249,244,1)'; c.strokeStyle = `rgba(${INK},.5)`; c.lineWidth = Math.max(.5, u * .14);
+    c.beginPath(); c.arc(x, y - u * 9.6, u * .62, 0, TAU); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(x - u * .9, y - u * 7.9); c.quadraticCurveTo(x - u * .5, y - u * 5.6, x + u * .1, y - u * 5.2); c.quadraticCurveTo(x + u * .5, y - u * 6.2, x + u * .9, y - u * 7.9); c.quadraticCurveTo(x, y - u * 7.4, x - u * .9, y - u * 7.9); c.fill(); c.stroke();
+  }
+  function stall(c, x, y, u) {
+    c.lineCap = 'round'; c.strokeStyle = 'rgba(86,58,36,.9)'; c.lineWidth = Math.max(1, u * .38);
+    line(c, x - u * 5, y, x - u * 5, y - u * 6.6); line(c, x + u * 5, y, x + u * 5, y - u * 6.6);
+    c.fillStyle = 'rgba(171,53,39,.9)'; c.beginPath(); c.moveTo(x - u * 6.4, y - u * 6.2); c.lineTo(x - u * 4.6, y - u * 8.8); c.lineTo(x + u * 4.6, y - u * 8.8); c.lineTo(x + u * 6.4, y - u * 6.2);
+    for (let k = 0; k < 6; k++) c.quadraticCurveTo(x + u * (6.4 - k * 2.133 - 1.07), y - u * 5, x + u * (6.4 - (k + 1) * 2.133), y - u * 6.2);
+    c.closePath(); c.fill(); inkPen(c, u, .7); c.stroke();
+    c.fillStyle = 'rgba(120,88,56,.97)'; c.fillRect(x - u * 5.6, y - u * 2.8, u * 11.2, u);
+    for (const [rgb, dx] of [['236,140,130', -3.4], ['96,150,90', 0], ['250,246,238', 3.4]]) { blob(c, x + dx * u, y - u * 3.5, u * 1.7, rgb, .98, 1, .7); c.fillStyle = 'rgba(176,140,82,1)'; c.beginPath(); c.ellipse(x + dx * u, y - u * 3.2, u * 1.5, u * .8, 0, 0, Math.PI); c.fill(); }
+  }
+  function wheelDraw(c, x, y, R, a0, u) {
+    c.strokeStyle = 'rgba(86,58,36,.9)'; c.lineCap = 'round'; c.lineWidth = Math.max(1, u * .34); c.beginPath(); c.arc(x, y, R, 0, TAU); c.stroke(); c.lineWidth = Math.max(.7, u * .2); c.beginPath(); c.arc(x, y, R * .72, 0, TAU); c.stroke();
+    for (let k = 0; k < 10; k++) { const a = a0 + k * TAU / 10, ca = Math.cos(a), sa = Math.sin(a); line(c, x, y, x + ca * R, y + sa * R); c.lineWidth = Math.max(1.2, u * .5); line(c, x + ca * R - sa * u * .9, y + sa * R + ca * u * .9, x + ca * R + sa * u * .9, y + sa * R - ca * u * .9); c.lineWidth = Math.max(.7, u * .2); }
+    c.fillStyle = `rgba(${INK},.85)`; c.beginPath(); c.arc(x, y, u * .6, 0, TAU); c.fill();
+  }
+  function cloud(c, x, y, w, h, a, dark) {
+    const r = mul((x * 7 + y * 13) | 0);
+    if (!dark) blob(c, x, y + h * .3, w * .62, '120,134,150', a * .4, 1.2, .3);
+    for (let i = 0; i < 9; i++) blob(c, x + (i / 8 - .5) * w * 1.1, y - Math.sin(i / 8 * Math.PI) * h * .4 * (.7 + r() * .5), h * (.42 + r() * .25), dark ? '70,76,86' : '253,252,248', a, 1.25, .9);
+  }
+  function swallow(c, x, y, s, flap) {
+    c.fillStyle = `rgba(${INK},.88)`; c.strokeStyle = c.fillStyle; c.lineCap = 'round';
+    leaf(c, x + s * .3, y, x - s * 1.5, y - s * (1.5 + flap * 1.6), s * .5); leaf(c, x + s * .2, y, x - s * 1.7, y + s * (.8 - flap * 1.4), s * .42);
+    c.beginPath(); c.ellipse(x, y, s * 1.15, s * .36, 0, 0, TAU); c.fill(); c.lineWidth = Math.max(.7, s * .2);
+    line(c, x - s * .9, y, x - s * 2.4, y - s * .45); line(c, x - s * .9, y, x - s * 2.4, y + s * .35);
+    c.fillStyle = 'rgba(171,53,39,.95)'; c.beginPath(); c.arc(x + s * .95, y + s * .08, s * .2, 0, TAU); c.fill();
+  }
+
   /* ---------- 遠景層：紙、天、遠山 ---------- */
   let paperTile = null;
   function paperTex() {
@@ -367,15 +414,33 @@ const Scene = (() => {
       blob(c, sx, sy, sr * (wx === 'scorch' ? 4.4 : 2.8), '206,74,52', wx === 'scorch' ? .3 : .16);
       c.fillStyle = `rgba(190,58,42,${pale ? .46 : .8})`; c.beginPath(); c.arc(sx, sy, sr, 0, TAU); c.fill();
     }
+    // 天象：下一候天氣的預兆，畫進天空
+    const sg = V.sign, sx0 = W * (narrow ? .5 : .385), sy0 = H * .115, sr0 = Math.min(W, H) * .04, rs = mul(321);
+    if (sg === 'zhaoxia' || sg === 'wanxia') {
+      const m = sg === 'zhaoxia', rgb = m ? '222,92,64' : '232,150,58'; blob(c, W * (m ? .84 : .16), hz - H * .04, W * .4, rgb, .42, 1.2, .55);
+      for (let i = 0; i < 7; i++) blob(c, W * ((m ? .5 : .02) + i * .075), hz - H * (.1 + rs() * .16), W * .07, rgb, .4, 2.8, .16);
+    }
+    if (sg === 'riyun') {
+      c.fillStyle = 'rgba(190,58,42,.6)'; c.beginPath(); c.arc(sx0, sy0, sr0, 0, TAU); c.fill();
+      c.lineWidth = Math.max(2, U * .8); c.strokeStyle = 'rgba(200,150,96,.65)'; c.beginPath(); c.arc(sx0, sy0, sr0 * 2.5, 0, TAU); c.stroke();
+      c.lineWidth = Math.max(1, U * .4); c.strokeStyle = 'rgba(110,146,190,.5)'; c.beginPath(); c.arc(sx0, sy0, sr0 * 2.8, 0, TAU); c.stroke();
+    }
+    if (sg === 'gougou') for (let i = 0; i < 7; i++) { const x = W * (.26 + i * .09 + rs() * .03), y = H * (.05 + rs() * .16), l = W * .06; c.lineCap = 'round'; for (const [w, col] of [[1.1, 'rgba(120,136,152,.3)'], [.6, 'rgba(255,255,255,.95)']]) { c.strokeStyle = col; c.lineWidth = Math.max(1.4, U * w); c.beginPath(); c.moveTo(x, y + l * .2); c.quadraticCurveTo(x + l * .6, y + l * .2, x + l, y); c.quadraticCurveTo(x + l * 1.16, y - l * .22, x + l * .9, y - l * .24); c.stroke(); } }
+    if (sg === 'yulin') for (let r = 0; r < 6; r++) for (let k = 0; k < 18; k++) { const x = W * (k / 17 + (r % 2) * .028), y = H * (.04 + r * .038); blob(c, x, y + H * .006, W * .022, '110,126,144', .2, 1.3, .5); blob(c, x, y, W * .02, '253,252,248', .8, 1.3, .5); }
+    if (sg === 'mantou') for (let i = 0; i < 4; i++) cloud(c, W * (.3 + i * .15), H * (.09 + (i % 2) * .09), W * .08, H * .06, .92);
+    if (sg === 'paotai') for (let i = 0; i < 3; i++) for (let k = 0; k < 4; k++) cloud(c, W * (.34 + i * .16), hz - H * (.08 + k * .055), W * (.09 - k * .016), H * .06, .9);
+    if (sg === 'doujia') for (let i = 0; i < 5; i++) { const x = W * (.28 + i * .12), y = H * (.08 + (i % 2) * .08); for (let k = 0; k < 3; k++) { c.fillStyle = `rgba(${k ? '253,252,248' : '176,184,190'},${k ? .9 : .5})`; c.beginPath(); c.ellipse(x, y - k * H * .009, W * (.05 - k * .012), H * .011, 0, 0, TAU); c.fill(); } }
+    if (sg === 'wuyun') for (let i = 0; i < 8; i++) cloud(c, W * (.02 + i * .075), hz - H * (.1 + rs() * .12), W * .1, H * .09, .42, true);
+    if (sg === 'xuenuan') { c.fillStyle = 'rgba(206,170,96,.24)'; c.fillRect(0, 0, W, hz + H * .1); }
     const veil = P.wet ? .55 : P.snow ? .7 : 1, hs = narrow ? .86 : 1;
     // 遠峰：武陵石峰
     const rA = mul(11), pA = [];
     for (let i = 0; i < 9; i++) pA.push({ c: .04 + i * .118 + (rA() - .5) * .07, w: .045 + rA() * .06, h: .13 + rA() * .19, p: 1.2 + rA() * 1.6 });
-    drawRidge(c, ridgeFn(21, pA, .03, hs), hz - H * .012, P.far, .3 * veil, H * .03, 2);
+    drawRidge(c, ridgeFn(21, pA, .03, hs), hz - H * .012, P.far, .3 * veil, H * .03, 1);
     // 中山
     const pB = [{ c: .1, w: .2, h: .3, p: 1.3 }, { c: .25, w: .12, h: .19, p: 1.1 }, { c: .36, w: .08, h: .1, p: 1 }, { c: .5, w: .3, h: .05, p: 1 }, { c: .7, w: .09, h: .12, p: 1.2 }, { c: .82, w: .15, h: .25, p: 1.3 }, { c: .96, w: .14, h: .33, p: 1.2 }];
     const hB = ridgeFn(34, pB, .028, hs);
-    drawRidge(c, hB, hz + H * .004, P.mid, .46 * veil, H * .035, 1.5);
+    drawRidge(c, hB, hz + H * .004, P.mid, .46 * veil, H * .035, 1);
     cun(c, hB, hz + H * .004, mul(35), Math.round(W * .5), P.mid, .16 * veil);
     ridgeLine(c, hB, hz + H * .004, mul(36), P.mid, .5 * veil);
     if (P.snow || P.s === 3) for (let x = 0; x < W; x += 6) { const h = hB(x); if (h > .09) blob(c, x, hz - h * H + H * .016, H * .028, '252,252,250', P.snow ? .7 : .4, 1.3, .7); }
@@ -401,7 +466,7 @@ const Scene = (() => {
     // 平野淡彩
     const rg = mul(61);
     for (let i = 0; i < 46; i++) { const y = lerp(hz + H * .03, H, Math.pow(rg(), .8)); blob(c, rg() * W, y, H * (.05 + rg() * .09), snow ? '250,250,248' : P.ground, snow ? .5 : .1 + rg() * .09, 3 + rg() * 2, .5); }
-    if (P.frost) for (let i = 0; i < 40; i++) blob(c, rg() * W, lerp(hz + H * .05, H, rg()), H * .06, '246,250,252', .42, 3, .4);
+    if (P.frost || V.sign === 'nongshuang') for (let i = 0; i < 40; i++) blob(c, rg() * W, lerp(hz + H * .05, H, rg()), H * .06, '246,250,252', .42, 3, .4);
     // 阡陌與遠村
     c.lineCap = 'round';
     for (let i = 0; i < 16; i++) {
@@ -464,6 +529,8 @@ const Scene = (() => {
     if (B.coop) items.push({ y: S.coop[1], f: () => coop(c, S.coop[0], S.coop[1], bu * .9, mul(91)) });
     if (B.compost) items.push({ y: S.compost[1], f: () => compostPit(c, S.compost[0], S.compost[1], bu * .9) });
     if (B.pavilion) items.push({ y: S.pavilion[1], f: () => pavilion(c, S.pavilion[0], S.pavilion[1], bu * .95) });
+    items.push({ y: G.elder[1], f: () => elder(c, G.elder[0], G.elder[1], U * .74) });
+    items.push({ y: G.stall[1], f: () => stall(c, G.stall[0], G.stall[1], U * .8) });
     items.push({ y: S.boat[1], f: () => boat(c, S.boat[0], S.boat[1], U * .8) });
     if (B.wheel) items.push({ y: S.wheel[1] - 1, f: () => { inkPen(c, U); c.strokeStyle = 'rgba(86,58,36,.85)'; const [x, y] = S.wheel; line(c, x - U * 4.6, y + U * .8, x - U * .4, y - U * 5.6); line(c, x + U * 3.8, y + U * 1.2, x - U * .4, y - U * 5.6); } });
     items.sort((a, b) => a.y - b.y).forEach(it => it.f());
@@ -554,7 +621,7 @@ const Scene = (() => {
       const rows = [.34, .62, .9], n = p.crop === 'leek' || p.crop === 'wheat' || p.crop === 'rice' ? 6 : 4;
       for (const v of rows) for (let k = 0; k < n; k++) { const q = pt((k + .5) / n + (r() - .5) * .03, v), z = ph * .105 * (.82 + v * .3); plant(c, p.crop, q[0], q[1], z, p.st, r, p.dead); }
     }
-    if (p.weeds) for (let k = 0; k < 12; k++) { const q = pt(.06 + r() * .88, .25 + r() * .72); tuft(c, q[0], q[1], ph * .13 * (.8 + r() * .5), r, '132,150,62', .92); }
+    if (p.weeds) for (let k = 0; k < 5 * p.weeds; k++) { const q = pt(.06 + r() * .88, .25 + r() * .72); tuft(c, q[0], q[1], ph * .13 * (.8 + r() * .5), r, '132,150,62', .92); }
     if (p.cover) { c.save(); path(); c.clip(); c.strokeStyle = 'rgba(190,156,84,.75)'; c.lineWidth = Math.max(1, ph * .03); for (let k = 0; k < 46; k++) { const q = pt(r(), r()); line(c, q[0] - pw * .05, q[1] + (r() - .5) * 4, q[0] + pw * .05, q[1] + (r() - .5) * 4); } c.restore(); }
     if (P.snow) { c.save(); path(); c.clip(); for (let k = 0; k < 7; k++) { const q = pt(r(), r()); blob(c, q[0], q[1], pw * .16, '252,252,250', .7, 1, .45); } c.restore(); }
     else if (P.frost) { c.save(); path(); c.clip(); for (let k = 0; k < 6; k++) { const q = pt(r(), r()); blob(c, q[0], q[1], pw * .16, '240,248,252', .5, 1, .45); } c.restore(); }
@@ -586,8 +653,8 @@ const Scene = (() => {
     let nd = P.tree === 'bloom' ? 34 : P.tree === 'autumn' ? 16 : 0; if (wx === 'wind') nd = nd * 2 + 14; if (P.wet || P.snow) nd = Math.round(nd * .4);
     for (let i = 0; i < nd * clamp(area, .5, 2.2); i++) drift.push({ x: Math.random() * W, y: Math.random() * H, v: .6 + Math.random() * .8, ph: Math.random() * TAU, s: .7 + Math.random() * .8 });
     mists = [];
-    const nm = (P.wet ? 8 : 5);
-    for (let i = 0; i < nm; i++) mists.push({ x: Math.random() * W, y: G.hz + H * (-.06 + Math.random() * .1), r: H * (.1 + Math.random() * .12), v: (4 + Math.random() * 7) * (i % 2 ? 1 : -1), a: (P.wet ? .75 : .55) * (.6 + Math.random() * .4) });
+    const fog = V.sign === 'wu', nm = fog ? 16 : P.wet ? 8 : 5;
+    for (let i = 0; i < nm; i++) mists.push({ x: Math.random() * W, y: G.hz + H * (fog ? -.1 + Math.random() * .3 : -.06 + Math.random() * .1), r: H * (.1 + Math.random() * .12), v: (4 + Math.random() * 7) * (i % 2 ? 1 : -1), a: (P.wet ? .75 : .55) * (.6 + Math.random() * .4) });
     puffs = [];
     flock = { x: -W * .2, y: H * (.12 + Math.random() * .12), v: 16 + Math.random() * 10, n: 3 + (Math.random() * 4 | 0), wait: 3 + Math.random() * 10 };
   }
@@ -626,15 +693,12 @@ const Scene = (() => {
     if (!reduce) { c.lineCap = 'round'; for (let k = 0; k < 12; k++) { const ph = (t * .035 + k / 12) % 1, y = lerp(G.hz + H * .06, H, ph * ph), at = G.riverAt(y), x = at.x + Math.sin(k * 2.4 + t * .4) * at.w * .28, l = at.w * .14; c.strokeStyle = `rgba(255,255,255,${.55 * Math.sin(ph * Math.PI)})`; c.lineWidth = 1 + ph * 1.4; line(c, x - l, y, x + l, y); } }
     // 水車
     if (V.built && V.built.wheel) {
-      const [x, y0] = G.site.wheel, y = y0 - U * 3.2, R = U * 5, a0 = reduce ? 0 : t * .7;
-      c.strokeStyle = 'rgba(86,58,36,.9)'; c.lineCap = 'round'; c.lineWidth = Math.max(1, U * .34); c.beginPath(); c.arc(x, y, R, 0, TAU); c.stroke(); c.lineWidth = Math.max(.7, U * .2); c.beginPath(); c.arc(x, y, R * .72, 0, TAU); c.stroke();
-      for (let k = 0; k < 10; k++) { const a = a0 + k * TAU / 10, ca = Math.cos(a), sa = Math.sin(a); line(c, x, y, x + ca * R, y + sa * R); c.lineWidth = Math.max(1.2, U * .5); line(c, x + ca * R - sa * U * .9, y + sa * R + ca * U * .9, x + ca * R + sa * U * .9, y + sa * R - ca * U * .9); c.lineWidth = Math.max(.7, U * .2); }
-      c.fillStyle = `rgba(${INK},.85)`; c.beginPath(); c.arc(x, y, U * .6, 0, TAU); c.fill();
+      wheelDraw(c, G.site.wheel[0], G.site.wheel[1] - U * 3.2, U * 5, reduce ? 0 : t * .7, U);
     }
     c.drawImage(fieldC, 0, 0, W, H);
     // 炊煙
     const B = V.built || {};
-    if ((B.hut || B.house) && !reduce) {
+    if ((B.hut || B.house) && !reduce && V.sign !== 'yan') {
       if (Math.random() < dt * 2.2) puffs.push({ x: G.site.hut[0] + U * 3, y: G.site.hut[1] - U * (B.house ? 13 : 11.5), a: .5, r: U * 1.2 });
       for (const p of puffs) { p.y -= dt * U * 3.2; p.x += dt * U * (1.4 + wind * 9) + Math.sin(t * 2 + p.y * .1) * .15; p.r += dt * U * 1.3; p.a -= dt * .1; blob(c, p.x, p.y, p.r, '110,108,104', Math.max(0, p.a)); }
       puffs = puffs.filter(p => p.a > 0);
@@ -644,6 +708,7 @@ const Scene = (() => {
     if (dist > .5) { const sp = Math.max(W, H) * .9 * dt; if (reduce || dist <= sp) { f.x = f.tx; f.y = f.ty; } else { f.x += dx / dist * sp; f.y += dy / dist * sp; if (Math.abs(dx) > 2) f.face = dx > 0 ? 1 : -1; } }
     else if (f.act > 0) f.act -= dt;
     drawFarmer(c, reduce ? 0 : t);
+    signFx(c, reduce ? 0 : t);
     // 落英／落葉
     if (drift.length) {
       const autumn = P.tree === 'autumn' || P.tree === 'bare';
@@ -659,6 +724,31 @@ const Scene = (() => {
       else { const sl = wx === 'storm' ? .32 : .12, sp = wx === 'storm' ? 900 : 620, len = wx === 'storm' ? 26 : 17; c.strokeStyle = `rgba(48,58,70,${wx === 'storm' ? .36 : .28})`; c.lineWidth = wx === 'storm' ? 1.2 : 1; c.lineCap = 'round'; c.beginPath(); for (const p of precip) { if (!reduce) { p.y += sp * p.v * dt; p.x -= sp * sl * p.v * dt; if (p.y > H) { p.y = -len; p.x = Math.random() * (W + 200); } } c.moveTo(p.x, p.y); c.lineTo(p.x - len * sl * p.v, p.y + len * p.v); } c.stroke(); }
     }
     if (wx === 'storm') { c.fillStyle = 'rgba(40,48,60,.14)'; c.fillRect(0, 0, W, H); }
+    nightFx(c, reduce ? 0 : t);
+  }
+  // 會動的天象
+  function signFx(c, t) {
+    const sg = V.sign;
+    if (sg === 'yanzi') for (let k = 0; k < 5; k++) { const span = W * 1.2, x = ((t * W * .13 + k * span / 5) % span) - W * .1, y = G.fTop + U * (3 + k * 3 + Math.sin(t * 1.7 + k * 2) * 3); blob(c, x, y + U * 4, U * 2, '40,36,30', .16, 1, .3); swallow(c, x, y, U * 1.5, Math.sin(t * 9 + k) * .5); }
+    if (sg === 'mayi') for (let k = 0; k < 34; k++) { const f = (t * .03 + k / 34) % 1, x = lerp(G.quad[1][0] + U * 3, G.quad[0][0] + U * 10, f), y = G.fTop - U * (.7 + f * 1.4) + Math.sin(f * 30) * U * .3, a = U * .26; c.fillStyle = `rgba(${INK},.95)`; for (const d of [0, 1, 2]) { c.beginPath(); c.arc(x - d * a * 1.7, y, a * (d === 0 ? 1.1 : .85), 0, TAU); c.fill(); } if (k % 2) { c.fillStyle = 'rgba(255,253,246,1)'; c.beginPath(); c.ellipse(x - a * 5, y - a, a * 1.4, a, 0, 0, TAU); c.fill(); } }
+    if (sg === 'lu') { const r = mul(77); c.lineCap = 'round'; for (let k = 0; k < 90; k++) { const x = r() * W, y = lerp(G.fTop - U * 3, H, r()), a = .45 + .55 * Math.sin(t * 2.6 + k * 1.7); if (a <= 0) continue; c.fillStyle = `rgba(255,255,255,${a})`; c.beginPath(); c.arc(x, y, U * .34, 0, TAU); c.fill(); if (a > .8) { c.strokeStyle = `rgba(255,255,255,${a})`; c.lineWidth = 1; line(c, x - U, y, x + U, y); line(c, x, y - U, x, y + U); } } }
+    if (sg === 'zhizhu') { const x = W * (narrow ? .36 : .27), y = H * .3, R = Math.min(W, H) * .1; web(c, x, y, R, t); c.strokeStyle = 'rgba(90,90,90,.5)'; line(c, x, y - R, x - R * .4, 0); }
+    if (sg === 'yan') { const hx = V.built.hut || V.built.house ? G.site.hut[0] + U * 3 : W * .335, hy = V.built.hut || V.built.house ? G.site.hut[1] - U * 11 : G.hz + H * .02; for (let k = 0; k < 12; k++) { const f = (t * .07 + k / 12) % 1; blob(c, hx + f * U * 40, hy + f * U * 5 + Math.sin(f * 9 + t) * U * .6, U * (1.4 + f * 3), '104,102,98', .5 * (1 - f), 2, .6); } }
+    if (sg === 'nanfeng' || sg === 'beifeng') { const d = sg === 'nanfeng' ? 1 : -1; c.strokeStyle = d > 0 ? 'rgba(196,130,60,.55)' : 'rgba(210,226,246,.7)'; c.lineWidth = Math.max(1.4, U * .34); c.lineCap = 'round'; for (let k = 0; k < 14; k++) { const span = W * 1.3, q = (t * W * .3 + k * span / 14) % span, x = d > 0 ? q - W * .15 : W * 1.15 - q, y = H * (.12 + ((k * 37) % 70) / 100), l = U * 9 * d; c.beginPath(); c.moveTo(x, y); c.bezierCurveTo(x + l * .4, y - U * 1.6, x + l * .7, y + U * 1.4, x + l, y); c.stroke(); } }
+  }
+  function web(c, x, y, R, t) {
+    c.strokeStyle = 'rgba(90,90,90,.7)'; c.lineWidth = .9; const n = 10;
+    for (let k = 0; k < n; k++) line(c, x, y, x + Math.cos(k * TAU / n) * R, y + Math.sin(k * TAU / n) * R);
+    for (let q = 1; q < 7; q++) { c.beginPath(); for (let k = 0; k <= n; k++) { const a = k * TAU / n, rr = R * q / 7; k ? c.quadraticCurveTo(x + Math.cos(a - TAU / n / 2) * rr * .84, y + Math.sin(a - TAU / n / 2) * rr * .84, x + Math.cos(a) * rr, y + Math.sin(a) * rr) : c.moveTo(x + rr, y); } c.stroke(); }
+    const s = R * .1, sy = y + R * .3 + Math.sin(t * 1.5) * R * .25; c.strokeStyle = `rgba(${INK},.95)`; c.lineWidth = Math.max(.8, s * .22); line(c, x, y, x, sy);
+    for (let k = 0; k < 4; k++) for (const d of [-1, 1]) { c.beginPath(); c.moveTo(x, sy); c.quadraticCurveTo(x + d * s * 1.6, sy - s * (1.4 - k * .7), x + d * s * 2.2, sy + s * (k * .9 - .8)); c.stroke(); }
+    c.fillStyle = `rgba(${INK},1)`; c.beginPath(); c.arc(x, sy, s, 0, TAU); c.arc(x, sy - s * 1.2, s * .6, 0, TAU); c.fill();
+  }
+  function nightFx(c, t) {
+    const sg = V.sign; if (sg !== 'xing' && sg !== 'yueyun' && sg !== 'beifeng') return;
+    const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(24,34,72,.72)'); g.addColorStop(.45, 'rgba(34,46,84,.4)'); g.addColorStop(1, 'rgba(34,46,84,.16)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    const r = mul(99); for (let k = 0; k < 80; k++) { const x = r() * W, y = r() * G.hz * .62, sp = 3 + r() * 5, tw = sg === 'xing' ? .5 + .5 * Math.sin(t * sp + k) : .7, rr = (.7 + r() * 1.3) * (sg === 'xing' ? .6 + tw : 1); c.fillStyle = `rgba(255,250,224,${.25 + .7 * tw})`; c.beginPath(); c.arc(x, y, rr, 0, TAU); c.fill(); if (sg === 'xing' && tw > .85) { c.strokeStyle = 'rgba(255,250,224,.7)'; c.lineWidth = .8; line(c, x - rr * 3, y, x + rr * 3, y); line(c, x, y - rr * 3, x, y + rr * 3); } }
+    if (sg === 'yueyun') { const x = W * (narrow ? .5 : .385), y = H * .13, R = Math.min(W, H) * .036; blob(c, x, y, R * 4, '220,226,240', .4); c.fillStyle = 'rgba(252,249,232,1)'; c.beginPath(); c.arc(x, y, R, 0, TAU); c.fill(); c.strokeStyle = 'rgba(236,226,196,.7)'; c.lineWidth = Math.max(2, U * .7); c.beginPath(); c.arc(x, y, R * 2.7, 0, TAU); c.stroke(); }
   }
   function loop(now) { requestAnimationFrame(loop); if (!W || !G) return; if (reduce && !dirty) return; dirty = false; draw(now); }
 
@@ -677,15 +767,16 @@ const Scene = (() => {
   function refresh() {
     if (!G) return;
     P = palette(V.term, V.weather);
-    const key = [W, H, V.term, V.weather, Object.keys(V.built || {}).filter(k => V.built[k]).sort().join(), V.trees].join('|');
-    if (key !== landKey) { const mot = landKey.split('|').slice(0, 4).join('|') !== key.split('|').slice(0, 4).join('|'); landKey = key; renderBack(); renderFront(); if (mot) initMotion(); }
+    const key = [W, H, V.term, V.weather, V.sign, Object.keys(V.built || {}).filter(k => V.built[k]).sort().join(), V.trees].join('|');
+    if (key !== landKey) { const mot = landKey.split('|').slice(0, 5).join('|') !== key.split('|').slice(0, 5).join('|'); landKey = key; renderBack(); renderFront(); if (mot) initMotion(); }
     renderField(); dirty = true;
   }
-  function layout() { return G ? { w: W, h: H, plots: G.plots.map(p => p.box) } : null; }
+  function layout() { return G ? { w: W, h: H, u: U, narrow, plots: G.plots.map(p => p.box), polys: G.plots.map(p => p.poly), hot: G.hot, site: G.site, orchard: G.orchard } : null; }
   return {
     init(canvas) { cv = canvas; ctx = cv.getContext('2d'); resize(); if (typeof ResizeObserver === 'function') new ResizeObserver(resize).observe(cv.parentElement); window.addEventListener('resize', resize); last = performance.now(); requestAnimationFrame(loop); },
     update(view) { V = view; refresh(); },
     layout,
+    P: { TAU, INK, mul, mk, blob, leaf, line, taper, inkPen, tree, rock, plant, tuft, hut, house, well, coop, granary, compostPit, study, pavilion, boat, tileRoof, wheelDraw, cloud, swallow, web },
     set onLayout(fn) { onLayout = fn; },
     work(i) { if (!G) return; const b = G.plots[i].poly; farmer.tx = (b[2][0] + b[3][0]) / 2 - (b[2][0] - b[3][0]) * .28; farmer.ty = b[3][1] - (b[3][1] - b[0][1]) * .12; farmer.face = 1; farmer.act = .9; dirty = true; },
     go(spot) { if (!G) return; const s = G.spots[spot] || G.home; farmer.tx = s[0]; farmer.ty = s[1]; farmer.act = spot === 'home' ? 0 : .9; dirty = true; }
