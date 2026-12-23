@@ -17,10 +17,10 @@ const FX = (() => {
     petal: { c: ['#f3a9b8', '#e87c98', '#fbd9de'], g: 90, v: 170, r: [3, 6], up: 120, l: 1.8 },
     frost: { c: ['#eaf6fc', '#bfe0f0', '#fff'], g: 60, v: 120, r: [2, 4], up: 40 }
   };
-  let cv, c, W = 0, H = 0, dpr = 1, parts = [], pops = [], flys = [], bugs = [], poly = null, bubbles = [], cur = null, mx = 0, my = 0, show = false, sw = 0, last = 0;
+  let cv, top, low, lc, c, W = 0, H = 0, dpr = 1, parts = [], pops = [], flys = [], bugs = [], poly = null, bubbles = [], cur = null, mx = 0, my = 0, show = false, sw = 0, last = 0;
   const imgs = {};
   const img = src => imgs[src] || (imgs[src] = Object.assign(new Image(), { src }));
-  function size() { dpr = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; }
+  function size() { dpr = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; for (const v of [cv, low]) { v.width = W * dpr; v.height = H * dpr; } }
   function burst(kind, x, y, n = 14) {
     const k = KIND[kind]; if (!k) return; if (reduce) n = Math.min(n, 4);
     for (let i = 0; i < n; i++) { const a = rnd(0, TAU), v = rnd(.2, 1) * k.v; parts.push({ x: x + rnd(-8, 8), y: y + rnd(-5, 5), vx: Math.cos(a) * v, vy: Math.sin(a) * v * .6 - rnd(.3, 1) * k.up, g: k.g, r: rnd(...k.r), l: k.l || 1, a: rnd(0, TAU), w: rnd(-9, 9), c: k.c[i % k.c.length], t: 0, d: rnd(.45, .95) }); }
@@ -43,12 +43,14 @@ const FX = (() => {
   }
   function loop(now) {
     requestAnimationFrame(loop); const t = now / 1000, dt = Math.min(.05, t - last || 0); last = t;
-    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+    for (const q of [top, lc]) { q.setTransform(dpr, 0, 0, dpr, 0, 0); q.clearRect(0, 0, W, H); }
+    c = lc; // 蟲與田上的泡泡在下層，彈出的畫會蓋住牠們
     for (const b of bugs) { if (!reduce) { b.a += rnd(-2, 2) * dt; b.u += Math.cos(b.a) * b.s * dt * 1.4; b.v += Math.sin(b.a) * b.s * dt; if (b.u < .1 || b.u > .9) { b.a = Math.PI - b.a; b.u = Math.max(.1, Math.min(.9, b.u)); } if (b.v < .25 || b.v > .92) { b.a = -b.a; b.v = Math.max(.25, Math.min(.92, b.v)); } } drawBug(b, reduce ? 0 : t); }
     for (const b of bubbles) { // 田上的圖示泡泡：缺水、成熟
       const y = b.y - 8 + (reduce ? 0 : Math.sin(t * 3 + b.x) * 3), r = b.r; c.fillStyle = b.hot ? 'rgba(255,240,190,.96)' : 'rgba(248,243,228,.94)'; c.strokeStyle = b.hot ? '#ab3527' : 'rgba(31,28,24,.55)'; c.lineWidth = b.hot ? 2 : 1.3;
       c.beginPath(); c.moveTo(b.x - 5, y + r - 2); c.lineTo(b.x, y + r + 6); c.lineTo(b.x + 5, y + r - 2); c.fill(); c.stroke(); c.beginPath(); c.arc(b.x, y, r, 0, TAU); c.fill(); c.stroke(); const im = img(b.src); if (im.complete && im.naturalWidth) c.drawImage(im, b.x - r * .74, y - r * .74, r * 1.48, r * 1.48);
     }
+    c = top;
     parts = parts.filter(p => (p.t += dt) < p.d);
     for (const p of parts) { p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.w * dt; c.globalAlpha = 1 - (p.t / p.d) ** 2; c.fillStyle = p.c; c.save(); c.translate(p.x, p.y); c.rotate(p.a); c.beginPath(); c.ellipse(0, 0, p.r * p.l * .8, p.r * .8, 0, 0, TAU); c.fill(); c.restore(); }
     pops = pops.filter(p => (p.t += dt) < p.d);
@@ -59,7 +61,7 @@ const FX = (() => {
     if (cur && show) { sw = Math.max(0, sw - dt * 4.5); const im = img(cur); c.save(); c.translate(mx + 16, my - 8); c.rotate(-Math.sin(sw * Math.PI) * .9); if (im.complete && im.naturalWidth) c.drawImage(im, -14, -32, 46, 46); c.restore(); }
   }
   return {
-    init(canvas) { cv = canvas; c = cv.getContext('2d'); size(); addEventListener('resize', size); requestAnimationFrame(loop); },
+    init(canvas, under) { cv = canvas; low = under; top = c = cv.getContext('2d'); lc = low.getContext('2d'); size(); addEventListener('resize', size); requestAnimationFrame(loop); },
     burst, pop, float, fly, setBugs, hitBug, reduce,
     bugAt: i => { const b = bugs.find(q => q.i === i); return b ? bugPos(b) : null; },
     setBubbles(l) { bubbles = l; }, cursor(src) { cur = src; }, move(x, y, on) { mx = x; my = y; show = on; }, swing() { sw = 1; }
@@ -84,9 +86,9 @@ const Mini = (() => {
         for (const s of [-1, 1]) { c.save(); c.translate(160 + s * d, 162 + (d ? d * .12 : 0)); c.rotate(s * d * .014); c.fillStyle = s < 0 ? '#8c6038' : '#a5744a'; c.fillRect(s < 0 ? -20 : 0, -52, 20, 52); c.fillStyle = '#ecd0a0'; c.fillRect(s < 0 ? -20 : 0, -56, 20, 8); if (d) c.fillRect(s < 0 ? -5 : 0, -52, 5, 52); c.strokeStyle = '#33261a'; c.lineWidth = 1.6; c.strokeRect(s < 0 ? -20 : 0, -56, 20, 56); c.restore(); }
         put(c, im('tool', 'axe'), 188, split > .5 ? 100 : 74, 74, split > .5 ? -.75 : .25);
         const sp = 1.7 + n * .32; if (split <= 0) x = (Math.sin(t * sp * 1.35) * .5 + .5) * 260 + 30;
-        c.fillStyle = 'rgba(248,243,228,.95)'; c.fillRect(28, 196, 264, 18); c.fillStyle = '#6f9f62'; c.fillRect(cx - w / 2, 196, w, 18); c.fillStyle = '#e2b13c'; c.fillRect(cx - 8, 196, 16, 18); c.strokeStyle = '#1f1c18'; c.lineWidth = 1.6; c.strokeRect(28, 196, 264, 18); c.fillStyle = '#ab3527'; c.beginPath(); c.moveTo(x, 200); c.lineTo(x - 8, 186); c.lineTo(x + 8, 186); c.fill(); c.fillRect(x - 1.5, 196, 3, 18); tally(c, hits, 7, 'res', 'wood'); },
+        c.fillStyle = 'rgba(248,243,228,.95)'; c.fillRect(28, 196, 264, 18); c.fillStyle = '#6f9f62'; c.fillRect(cx - w / 2, 196, w, 18); c.fillStyle = '#e2b13c'; c.fillRect(cx - 8, 196, 16, 18); c.strokeStyle = '#1f1c18'; c.lineWidth = 1.6; c.strokeRect(28, 196, 264, 18); c.fillStyle = '#ab3527'; c.beginPath(); c.moveTo(x, 200); c.lineTo(x - 8, 186); c.lineTo(x + 8, 186); c.fill(); c.fillRect(x - 1.5, 196, 3, 18); tally(c, 2 + (hits >> 1), 7, 'res', 'wood'); },
         tap() { if (split > 0) return null; const off = Math.abs(x - cx); good = off < w / 2; split = 1; n++; const g = off < 9 ? 2 : good ? 1 : 0; hits += g; w = Math.max(44, w - 7); cx = 90 + Math.random() * 140; return { fx: good ? 'chip' : 'dust', x: 160, y: 140, text: g === 2 ? '好！' : g ? '' : '偏了', end: n >= 5 }; },
-        done: () => Math.max(2, hits + 2) };
+        done: () => 2 + (hits >> 1) };
     },
     // 拾石：溪裏的石頭順水而下，點中就撈起；別碰到蟹
     stone() {
@@ -95,8 +97,8 @@ const Mini = (() => {
         wash(c, '#a4c6cc', '#6c9eac'); c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 2; for (let k = 0; k < 9; k++) { const y = 52 + k * 20, x = (t * 60 + k * 83) % 400 - 50; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 16, y - 5, x + 36, y); c.stroke(); } c.fillStyle = '#b9a478'; c.beginPath(); c.moveTo(0, 230); c.lineTo(0, 212); c.quadraticCurveTo(160, 196, 320, 216); c.lineTo(320, 230); c.fill();
         tm += dt; next -= dt; if (next <= 0 && tm < 6.6) { L.push({ x: -26, y: 62 + Math.random() * 126, v: 74 + Math.random() * 60 + tm * 7, crab: Math.random() < .24, k: Math.random() * 9 }); next = .42 + Math.random() * .22; }
         for (const s of L) { s.x += s.v * dt; const y = s.y + Math.sin(t * 3 + s.k) * 4; s.py = y; if (s.crab) { c.save(); c.translate(s.x, y); c.strokeStyle = '#6b1f16'; c.lineWidth = 2.6; for (const d of [-1, 1]) { for (let k = 0; k < 3; k++) { c.beginPath(); c.moveTo(d * 11, k * 4 - 2); c.lineTo(d * 21, k * 6 - 4 + Math.sin(t * 12 + k) * 3); c.stroke(); } c.beginPath(); c.moveTo(d * 10, -5); c.lineTo(d * 18, -15); c.stroke(); c.fillStyle = '#c8492f'; c.beginPath(); c.arc(d * 19, -17, 6, 0, TAU); c.fill(); c.stroke(); } c.beginPath(); c.ellipse(0, 0, 15, 11, 0, 0, TAU); c.fill(); c.stroke(); c.fillStyle = '#fff'; c.beginPath(); c.arc(-5, -6, 3.4, 0, TAU); c.arc(5, -6, 3.4, 0, TAU); c.fill(); c.fillStyle = '#111'; c.beginPath(); c.arc(-5, -6, 1.6, 0, TAU); c.arc(5, -6, 1.6, 0, TAU); c.fill(); c.restore(); } else { c.fillStyle = '#8f8d86'; c.strokeStyle = '#2b2824'; c.lineWidth = 2.2; c.beginPath(); c.ellipse(s.x, y, 21, 15, .15, 0, TAU); c.fill(); c.stroke(); c.strokeStyle = 'rgba(255,255,255,.65)'; c.beginPath(); c.arc(s.x - 5, y - 3, 9, 3.4, 4.6); c.stroke(); } }
-        for (let k = L.length - 1; k >= 0; k--) if (L[k].x > 350) L.splice(k, 1); tally(c, got, 7, 'res', 'stone'); c.fillStyle = 'rgba(31,28,24,.25)'; c.fillRect(232, 16, 74, 8); c.fillStyle = '#ab3527'; c.fillRect(232, 16, 74 * Math.max(0, 1 - tm / 7), 8); return tm > 7 || got >= 7; },
-        tap(x, y) { let b = null, bd = 34; for (const s of L) { const d = Math.hypot(s.x - x, s.py - y); if (d < bd) { bd = d; b = s; } } if (!b) return { fx: 'water', x, y }; L.splice(L.indexOf(b), 1); if (b.crab) { got = Math.max(0, got - 1); return { fx: 'spark', x, y, text: '夾手！' }; } got++; return { fx: 'water', x, y, end: got >= 7 }; },
+        for (let k = L.length - 1; k >= 0; k--) if (L[k].x > 350) L.splice(k, 1); tally(c, got, 5, 'res', 'stone'); c.fillStyle = 'rgba(31,28,24,.25)'; c.fillRect(232, 16, 74, 8); c.fillStyle = '#ab3527'; c.fillRect(232, 16, 74 * Math.max(0, 1 - tm / 7), 8); return tm > 7 || got >= 5; },
+        tap(x, y) { let b = null, bd = 34; for (const s of L) { const d = Math.hypot(s.x - x, s.py - y); if (d < bd) { bd = d; b = s; } } if (!b) return { fx: 'water', x, y }; L.splice(L.indexOf(b), 1); if (b.crab) { got = Math.max(0, got - 1); return { fx: 'spark', x, y, text: '夾手！' }; } got++; return { fx: 'water', x, y, end: got >= 5 }; },
         key() { const s = L.filter(q => !q.crab).sort((a, b) => b.x - a.x)[0]; return s ? [s.x, s.py] : [160, 120]; }, done: () => Math.max(1, got) };
     },
     // 釣魚：浮標沉下去的一刻提竿

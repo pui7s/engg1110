@@ -109,12 +109,12 @@ const Scene = (() => {
     g.orchard = [.075, .24, .465, .625, .7, .01].map((f, i) => [mx(f) + (i === 5 ? U * 2 : 0), fy - U * (i % 2 ? 9.5 : 8.2)]);
     g.home = [mx(.25), fy - U * .2];
     g.spots = { hill: [W * .04, g.hz + H * .11], river: [g.site.boat[0] - rb.w * .55, g.site.boat[1] + U], home: g.home, rock: [W * .012 + U * 11, H - U * 1.5] };
-    g.elder = narrow ? [W * .56, g.hz + H * .115] : [W * .43, g.hz + H * .105];
+    g.elder = narrow ? [W * .56, g.hz + H * .115] : [W * .69, g.fTop - U * 1.6];
     g.stall = narrow ? [W * .34, g.hz + H * .085] : [W * .56, g.hz + H * .1];
     g.site.fence = [g.quad[0][0] - U, g.fTop + (g.fBot - g.fTop) * .3]; g.site.ditch = [g.quad[2][0] + U * 2, g.fBot - (g.fBot - g.fTop) * .3]; g.site.house = g.site.hut;
     g.hot = {
       sky: narrow ? [W * .72, H * .3] : [W * .62, H * .15], wood: [W * (narrow ? .1 : .07), g.hz - H * .02], stone: [W * .012 + U * 6, H - U * 8],
-      fish: [g.site.boat[0], g.site.boat[1] - U * 5], elder: [g.elder[0], g.elder[1] - U * 5], market: [g.stall[0], g.stall[1] - U * 5]
+      fish: [g.site.boat[0], g.site.boat[1] - U * 5], elder: [g.elder[0], g.elder[1] - U * 8 - 34], market: [g.stall[0], g.stall[1] - U * 8 - 34]
     };
     return g;
   }

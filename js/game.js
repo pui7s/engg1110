@@ -136,7 +136,7 @@
   function runVig(cv, id) { if (!cv) return; const c = cv.getContext('2d'), n = cv.width; let on = true; vigStop && vigStop(); vigStop = () => { on = false; }; const t0 = performance.now(); (function f(now) { if (!on || !cv.isConnected) return; Art.vig(c, n, id, reduce ? 2 : (now - t0) / 1000); if (!reduce) requestAnimationFrame(f); })(t0); }
   function skyModal() {
     const sg = sign();
-    modal(`<canvas class="vig" width="480" height="480" role="img" aria-label="${sg.obs}"></canvas><p class="ask">接下來是什麼天？</p><div class="pick">${Object.entries(CATS).map(([k, [n, ic]]) => `<button type="button" data-guess="${k}" class="${S.guess === k ? 'on' : ''}">${pic('wx', ic, 60)}<span>${n}</span></button>`).join('')}</div>`, null, null, true); runVig($('#over .vig'), sg.id);
+    modal(`<canvas class="vig" width="480" height="480" role="img" aria-label="${sg.obs}"></canvas><p class="ask">接下來是什麼天？</p><div class="pick four">${Object.entries(CATS).map(([k, [n, ic]]) => `<button type="button" data-guess="${k}" class="${S.guess === k ? 'on' : ''}">${pic('wx', ic, 60)}<span>${n}</span></button>`).join('')}</div>`, null, null, true); runVig($('#over .vig'), sg.id);
   }
   function elder() {
     if (S.asked === quizKey()) { // 今天問過了：指點眼下可種之物
@@ -146,9 +146,9 @@
     const pickN = (a, n) => a.slice().sort(() => Math.random() - .5).slice(0, n), kinds = ['sign', 'frost']; if (CROP_ORDER.some(id => inSeason(id))) kinds.push('sow', 'sow');
     const k = kinds[Math.random() * kinds.length | 0]; let q, opts, right, why, vid = null;
     if (k === 'sow') { const r = pickN(CROP_ORDER.filter(id => inSeason(id)), 1)[0]; right = r; opts = pickN([r, ...pickN(CROP_ORDER.filter(id => !inSeason(id)), 2)], 3).map(id => [id, pic('crop', id, 84), CROPS[id].name]); q = `${TERMS[term()].n}種哪個？`; why = CROPS[r].how; }
-    else if (k === 'frost') { const r = pickN(CROP_ORDER.filter(id => CROPS[id].frost === 'kill'), 1)[0]; right = r; opts = pickN([r, ...pickN(CROP_ORDER.filter(id => CROPS[id].frost !== 'kill'), 2)], 3).map(id => [id, pic('crop', id, 84), CROPS[id].name]); q = '哪個最怕霜？'; why = `${CROPS[r].name}：${CROPS[r].trait}`; }
+    else if (k === 'frost') { const r = pickN(CROP_ORDER.filter(id => CROPS[id].frost === 'kill'), 1)[0]; right = r; opts = pickN([r, ...pickN(CROP_ORDER.filter(id => CROPS[id].frost !== 'kill'), 2)], 3).map(id => [id, pic('crop', id, 84), CROPS[id].name]); q = '哪個最怕霜？'; why = `${CROPS[r].name}一遇霜就凍死，霜降前要收。`; }
     else { const s = pickN(SIGNS.filter(x => !x.accept), 1)[0]; vid = s.id; right = s.cat; opts = Object.entries(CATS).map(([c, [n, ic]]) => [c, pic('wx', ic, 60), n]); q = '看這天象，會變什麼天？'; why = s.say; }
-    modal(`${vid ? '<canvas class="vig sm" width="360" height="360"></canvas>' : ''}<p class="ask">${q}</p><div class="pick">${opts.map(([id, h, n]) => `<button type="button" data-quiz="${id}">${h}<span>${n}</span></button>`).join('')}</div><p class="why" hidden></p>`, null, null, true);
+    modal(`${vid ? '<canvas class="vig sm" width="360" height="360"></canvas>' : ''}<p class="ask">${q}</p><div class="pick ${opts.length === 4 ? 'four' : ''}">${opts.map(([id, h, n]) => `<button type="button" data-quiz="${id}">${h}<span>${n}</span></button>`).join('')}</div><p class="why" hidden></p>`, null, null, true);
     if (vid) runVig($('#over .vig'), vid);
     $('#over').querySelectorAll('[data-quiz]').forEach(b => b.addEventListener('click', () => {
       if (S.asked === quizKey()) return; S.asked = quizKey(); const ok = b.dataset.quiz === right, [x, y] = center(b);
@@ -220,7 +220,7 @@
   const GI = { home: ['bld', 'hut'], land: ['bld', 'wheel'], peach: ['bld', 'tree'], fowl: ['bld', 'coop'], store: ['bld', 'granary'], wise: ['res', 'know'], joy: ['bld', 'pavilion'] };
   function goals() {
     GOALS.forEach(g => { const [a, b] = GP[g.id](); if (!S.goals[g.id] && a >= b) { S.goals[g.id] = 1; S.know += 5; later(() => modal(`${pic(...GI[g.id], 150)}<div class="big-seal">${g.n}</div><p class="say">${g.quote}</p>`, '好', 'petal')); } });
-    if (!S.ended && GOALS.every(g => S.goals[g.id])) { S.ended = true; later(() => modal(`<div class="pics">${GOALS.map(g => pic(...GI[g.id], 64)).join('')}</div><div class="big-seal">怡然自樂</div><p class="say">從一無所有，到良田美池。</p>`, '繼續耕讀', 'petal')); }
+    if (!S.ended && GOALS.every(g => S.goals[g.id])) { S.ended = true; later(() => modal(`<div class="pics">${GOALS.map(g => pic(...GI[g.id], 64)).join('')}</div><div class="big-seal">得償所願</div><p class="say">從一無所有，到良田美池。</p>`, '繼續耕讀', 'petal')); }
   }
 
   /* ---------- 工具列與托盤 ---------- */
@@ -336,7 +336,7 @@
     $('#plots').innerHTML = S.plots.map((_, i) => `<button type="button" class="plot" data-i="${i}"></button>`).join(''); $('#hots').innerHTML = HOTS.map(([id, n, t, ic]) => `<button type="button" class="hot" data-hot="${id}" aria-label="${n}" title="${n}">${pic(t, ic, 40)}<span>${n}</span></button>`).join('');
     ['coins', 'food', 'wood', 'stone', 'fert'].forEach(k => { $('#r-' + k + ' img').src = I('res', k, 30); }); $('#buildBtn img').src = I('tool', 'hammer', 46); $('#bookBtn img').src = I('res', 'know', 40);
     const st = $('#stage'), at = e => plotAt(e.clientX, e.clientY), swat = e => { const i = FX.hitBug(e.clientX, e.clientY); if (i < 0) return false; S.plots[i].bugs = Math.max(0, S.plots[i].bugs - 1); Sound.sfx('squish'); first('bug', 2, e.clientX, e.clientY); refresh(); return true; };
-    st.addEventListener('pointerdown', e => { if (e.button || e.target.closest('button') || busy || modalOn) return; hideTip(); FX.move(e.clientX, e.clientY, e.pointerType === 'mouse'); if (swat(e)) return; const i = at(e); stroke = { id: e.pointerId, seen: new Set([i]) }; if (i >= 0) useTool(i, true); });
+    st.addEventListener('pointerdown', e => { if (e.button || e.target.closest('button,#tray') || busy || modalOn) return; hideTip(); FX.move(e.clientX, e.clientY, e.pointerType === 'mouse'); if (swat(e)) return; const i = at(e); stroke = { id: e.pointerId, seen: new Set([i]) }; if (i >= 0) useTool(i, true); });
     addEventListener('pointermove', e => { FX.move(e.clientX, e.clientY, e.pointerType === 'mouse' && !!e.target.closest && !!e.target.closest('#stage') && !e.target.closest('button')); if (!stroke || stroke.id !== e.pointerId) return; const i = at(e); if (i >= 0 && !stroke.seen.has(i)) { stroke.seen.add(i); useTool(i, false); } });
     ['pointerup', 'pointercancel'].forEach(n => addEventListener(n, () => { stroke = null; }));
     $('#plots').addEventListener('click', e => { const b = e.target.closest('.plot'); if (!b || e.detail) return; const i = +b.dataset.i; if (S.plots[i].bugs) { const p = FX.bugAt(i); if (p) { FX.hitBug(...p); S.plots[i].bugs--; refresh(); return; } } useTool(i, true); });
@@ -350,7 +350,7 @@
       if (e.target.closest('[data-close]') || (e.target.id === 'over' && e.currentTarget.dataset.soft)) closeModal();
     });
     addEventListener('keydown', e => { if (e.key === 'Escape') { if (modalOn && $('#over').dataset.soft) closeModal(); else if (sheet) closeSheet(); else if (mode) setMode(null); else if (tool) setTool(tool); } else if (!modalOn && !sheet && !Mini.active() && /^[1-6]$/.test(e.key)) setTool(TOOLS[e.key - 1][0]); });
-    Scene.onLayout = () => { place(); tutor(); }; FX.init($('#fx')); Scene.update({ term: term(), weather: S.weather, built: S.built, trees: S.trees.length, sign: S.sign, plots: S.plots.map(() => ({ s: 0 })) }); Scene.init($('#scene')); refresh(); setInterval(tutor, 400);
+    Scene.onLayout = () => { place(); tutor(); }; FX.init($('#fx'), $('#fxlow')); Scene.update({ term: term(), weather: S.weather, built: S.built, trees: S.trees.length, sign: S.sign, plots: S.plots.map(() => ({ s: 0 })) }); Scene.init($('#scene')); refresh(); setInterval(tutor, 400);
     if (!S.intro) intro();
   }
   const hot = window.claude && window.claude.hot; if (hot && typeof hot.snapshot === 'function') hot.snapshot(() => S);

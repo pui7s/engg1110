@@ -213,23 +213,23 @@ const SIGNS = [
 
 // 營造
 const BUILDINGS = [
-  { id: 'hut', name: '茅屋', g: '廬', cost: { wood: 12, stone: 4 }, desc: '體力上限 +2。結廬而居，睡得安穩。' },
-  { id: 'well', name: '水井', g: '井', cost: { wood: 3, stone: 10 }, desc: '澆一塊田，同一排的田都澆透。' },
-  { id: 'compost', name: '堆肥坑', g: '肥', cost: { wood: 5 }, desc: '每個節氣漚出 1 份肥料。雜草秸稈，都是寶。' },
-  { id: 'fence', name: '竹籬', g: '籬', cost: { wood: 10 }, desc: '擋住大風，高稈和爬藤的作物不再倒伏。' },
-  { id: 'ditch', name: '排水溝', g: '溝', cost: { wood: 2, stone: 8 }, desc: '暴雨時排走積水，作物不再受澇。' },
-  { id: 'coop', name: '雞舍', g: '雞', cost: { wood: 12, coins: 30 }, desc: '每候得 1 枚雞蛋；雞啄害蟲，蟲害大減；每節氣多 1 份肥。' },
-  { id: 'granary', name: '糧倉', g: '倉', cost: { wood: 20, stone: 10, coins: 40 }, desc: '賣價 +15%。糧食存得住，才等得到好價錢。' },
-  { id: 'wheel', name: '水車', g: '車', cost: { wood: 28, stone: 14, coins: 80 }, desc: '引溪水入田，田地不再乾涸；可以種水稻。' },
-  { id: 'house', name: '瓦房', g: '宅', cost: { wood: 30, stone: 30, coins: 150 }, req: 'hut', desc: '體力上限再 +2。屋舍儼然。' },
-  { id: 'study', name: '書齋', g: '齋', cost: { wood: 24, stone: 10, coins: 100 }, desc: '所得農識多五成。晴耕雨讀。' },
-  { id: 'pavilion', name: '桃花亭', g: '亭', cost: { wood: 20, stone: 20, coins: 200 }, desc: '溪畔小亭，閒來與村人把酒話桑麻。' }
+  { id: 'hut', name: '茅屋', g: '廬', cost: { wood: 12, stone: 5 }, desc: '體力上限 +2。結廬而居，睡得安穩。' },
+  { id: 'well', name: '水井', g: '井', cost: { wood: 5, stone: 14 }, desc: '澆一塊田，同一排的田都澆透。' },
+  { id: 'compost', name: '堆肥坑', g: '肥', cost: { wood: 10 }, desc: '每個節氣漚出 1 份肥料。雜草秸稈，都是寶。' },
+  { id: 'fence', name: '竹籬', g: '籬', cost: { wood: 18 }, desc: '擋住大風，高稈和爬藤的作物不再倒伏。' },
+  { id: 'ditch', name: '排水溝', g: '溝', cost: { wood: 5, stone: 16 }, desc: '暴雨時排走積水，作物不再受澇。' },
+  { id: 'coop', name: '雞舍', g: '雞', cost: { wood: 18, coins: 60 }, desc: '每候得 1 枚雞蛋；雞啄害蟲，蟲害大減；每節氣多 1 份肥。' },
+  { id: 'granary', name: '糧倉', g: '倉', cost: { wood: 30, stone: 18, coins: 120 }, desc: '賣價 +15%。糧食存得住，才等得到好價錢。' },
+  { id: 'wheel', name: '水車', g: '車', cost: { wood: 36, stone: 24, coins: 160 }, desc: '引溪水入田，田地不再乾涸；可以種水稻。' },
+  { id: 'house', name: '瓦房', g: '宅', cost: { wood: 40, stone: 40, coins: 260 }, req: 'hut', desc: '體力上限再 +2。屋舍儼然。' },
+  { id: 'study', name: '書齋', g: '齋', cost: { wood: 32, stone: 18, coins: 200 }, desc: '所得農識多五成。晴耕雨讀。' },
+  { id: 'pavilion', name: '桃花亭', g: '亭', cost: { wood: 30, stone: 30, coins: 360 }, desc: '溪畔小亭，閒來與村人把酒話桑麻。' }
 ];
 
 // 農夫品階
 const RANKS = [
-  { n: '初來客', at: 0 }, { n: '學農', at: 12 }, { n: '耕夫', at: 40 },
-  { n: '老圃', at: 90 }, { n: '田舍翁', at: 160 }, { n: '桃源隱士', at: 250 }
+  { n: '初來客', at: 0 }, { n: '學農', at: 15 }, { n: '耕夫', at: 50 },
+  { n: '老圃', at: 120 }, { n: '田舍翁', at: 220 }, { n: '桃源隱士', at: 360 }
 ];
 
 // 心願：想要的生活
